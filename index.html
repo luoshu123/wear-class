@@ -424,9 +424,10 @@ async function dress(box){const w=await weather(),l=pick(today(),w,turn,Rule,COL
  const s=el('select',{'aria-label':'城市'},'<option value="">选城市</option>'+CITY.map(c=>`<option${c[0]===store.city?' selected':''}>${c[0]}</option>`).join(''));s.onchange=()=>{store.city=s.value;save();dress(box)};box.querySelector('.bar').lastChild.prepend(s,el('br'));
  for(const x of ex){const f=el('figure');const i=ITEMS.find(i=>i.id===x.k);f.append(photo(x.col?{...i,img:i.img.replace(/COL\d+/,x.col)}:i),x.t);box.querySelector('.ex').append(f)}
  box.lastChild.append(el('button',{class:'go',on:()=>{store.look={...l};save();sheet(ex.map(x=>x.k))}},'这身怎么买'),el('button',{class:'own',on:()=>{turn++;dress(box)}},'换一身'),el('button',{class:'own',on:()=>{store.look={...l};save();location.hash='room'}},'自己改'));
- const v=box.querySelector('canvas'),r=v.getBoundingClientRect(),W=r.width,H=r.height,k=H/TALL,sv=box.querySelector('svg');if(!W)return;const top=box.querySelector('.bar').getBoundingClientRect().bottom-r.top+30;let g='';sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
- for(const[side,name,c,y,x]of pins(l)){const A=y*k,Y=Math.max(A,top),X=W/2+(x-512)*k,L=side==='l'?20:W-20;g+=`<path d="M${L} ${Y}H${Y>A?X+(L-X)*.45:X}L${X} ${A}" stroke="#12161c" fill="none"/><circle cx="${X}" cy="${A}" r="3.500" fill="#12161c" stroke="#fff" stroke-width="1.500"/>`;v.parentNode.append(el('div',{class:'pin '+side,style:`bottom:${H-Y+5}px`},name.replace('，','<br>')),el('div',{class:'pin '+side,style:`top:${Y-4}px`},`<span>${COL[c][0]}</span>`))}sv.innerHTML=g;
- Doll.ready(l).then(()=>{v.width=W*dpr;v.height=H*dpr;const q=TALL*W/H;Doll.paint(v.getContext('2d'),l,[512-q/2,0,q,TALL])}).catch(()=>{})}
+ // 手机刚打开时屏幕高度还会变一次，所以高度一变就重排一遍标注和人像
+ const v=box.querySelector('canvas'),pic=v.parentNode,sv=box.querySelector('svg');new ResizeObserver(()=>{const r=pic.getBoundingClientRect(),W=r.width,H=r.height,k=H/TALL;if(!W)return;pic.querySelectorAll('.pin').forEach(e=>e.remove());const top=box.querySelector('.bar').getBoundingClientRect().bottom-r.top+30;let g='';sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ for(const[side,name,c,y,x]of pins(l)){const A=y*k,Y=Math.max(A,top),X=W/2+(x-512)*k,L=side==='l'?20:W-20;g+=`<path d="M${L} ${Y}H${Y>A?X+(L-X)*.45:X}L${X} ${A}" stroke="#12161c" fill="none"/><circle cx="${X}" cy="${A}" r="3.500" fill="#12161c" stroke="#fff" stroke-width="1.500"/>`;pic.append(el('div',{class:'pin '+side,style:`bottom:${H-Y+5}px`},name.replace('，','<br>')),el('div',{class:'pin '+side,style:`top:${Y-4}px`},`<span>${COL[c][0]}</span>`))}sv.innerHTML=g;
+ Doll.ready(l).then(()=>{v.width=W*dpr;v.height=H*dpr;const q=TALL*W/H;Doll.paint(v.getContext('2d'),l,[512-q/2,0,q,TALL])}).catch(()=>{})}).observe(pic)}
 
 /* ---------- 首页 ---------- */
 // 上架两周内、还没学的课，标「新」，并且先推荐
