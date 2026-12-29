@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>穿搭课</title><meta name="robots" content="noindex"><meta name="color-scheme" content="light"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="穿搭课"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#e9edf0"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<style>
+/* 底色用偏冷的浅灰，不抢衣服的颜色；黄色只留给皮尺和“去买” */
+:root{color-scheme:light;--top:env(safe-area-inset-top);--bot:env(safe-area-inset-bottom);--bg:#f3f5f7;--card:#fff;--ink:#141d2b;--sub:#5c6878;--line:#dae0e5;--key:#e6eaee;--tape:#ffcf2b;--tape2:#c89600;--ok:#14704a;--no:#a63a26;--num:"DIN Alternate","DIN Condensed",ui-rounded,system-ui,sans-serif;
+ --ticks:repeating-linear-gradient(90deg,#141d2b 0 1px,#0000 1px 40px) 0 0/100% 62% no-repeat,repeating-linear-gradient(90deg,#141d2b99 0 1px,#0000 1px 8px) 0 0/100% 34% no-repeat;--stage:radial-gradient(90% 62% at 50% 40%,#f3f6f8,#dfe5e9 72%,#d3dadf)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{background:#e9edf0;-webkit-text-size-adjust:100%}
+body{margin:0 auto;max-width:520px;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"PingFang SC",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;text-align:left}a{color:inherit;text-decoration:none}:focus-visible{outline:2px solid var(--ink);outline-offset:2px}[hidden]{display:none!important}h1,h2,h3,p{margin:0}svg{display:block}
+.sub{color:var(--sub);font-size:14px}h1{font-size:30px;line-height:1.2;font-weight:700}.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* 皮尺：首页和上课时的进度 */
+.tape{position:relative;height:18px;border-radius:3px;background:#e2e7eb;overflow:hidden}.tape i{position:absolute;inset:0 auto 0 0;background:var(--tape);transition:width .45s cubic-bezier(.3,.8,.3,1)}.tape::after{content:"";position:absolute;inset:0;background:var(--ticks);opacity:.75}
+/* 首页 */
+.page{padding:calc(var(--top) + 20px) 18px calc(var(--bot) + 100px)}
+.prog{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin:16px 0 14px}.prog b{font:700 18px/1 var(--num)}
+#hero{position:relative;display:block;width:100%;height:288px;border-radius:22px;background:var(--stage);overflow:hidden}#hero canvas{position:absolute;right:0;top:0;width:62%;height:100%}#hero div{position:absolute;left:20px;bottom:20px;width:46%}#hero small{font-size:14px;color:var(--sub)}#hero b{display:block;font-size:25px;line-height:1.25;margin:3px 0 14px}#hero i{font-style:normal;display:inline-block;background:var(--ink);color:#fff;font-weight:600;border-radius:22px;padding:9px 22px}
+.part{margin-top:32px}.part>h2{font-size:19px;margin-bottom:4px}.les{display:grid;grid-template-columns:68px 1fr 24px;gap:14px;align-items:center;width:100%;padding:10px 0}.les+.les{border-top:1px solid var(--line)}.les img{width:68px;height:68px;border-radius:14px;display:block;background:var(--key)}.les b{display:block;font-size:17px;line-height:1.35}
+.tick{width:24px;height:24px;border-radius:12px;border:1.5px solid #c3cbd2;display:grid;place-items:center}.tick svg{width:14px;height:14px;stroke-width:3;opacity:0}.done .tick{background:var(--ink);border-color:var(--ink);color:#fff}.done .tick svg{opacity:1}
+.do{display:grid;grid-template-columns:1fr 24px;gap:14px;align-items:center;width:100%;margin-top:6px;padding:14px 14px 14px 16px;border-radius:16px;background:var(--card);font-size:15px;line-height:1.5}.do small{display:block;font-size:14px;color:var(--sub);margin-top:2px}.do .tick{border-radius:7px}.foot{margin-top:34px;font-size:13px;color:var(--sub)}
+nav{position:fixed;z-index:6;bottom:max(12px,calc(var(--bot) - 6px));left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(3,1fr);width:286px;padding:4px;border-radius:28px;background:#fffffff2;box-shadow:0 1px 0 #0000000a,0 8px 28px #141d2b2e}nav button{text-align:center;padding:10px 0;border-radius:24px;color:var(--sub);font-size:15px;line-height:1.5}nav [aria-selected=true]{background:var(--ink);color:#fff;font-weight:600}
+/* 台子：人站在这儿 */
+.stage{position:relative;width:100%;background:var(--stage);overflow:hidden;touch-action:pan-y}.stage canvas,.stage>svg{position:absolute;inset:0;width:100%;height:100%}.stage>svg{pointer-events:none}.stage .wait{position:absolute;inset:auto 0 40%;text-align:center;color:var(--sub);font-size:14px}
+.stage text{font-family:-apple-system,"PingFang SC",sans-serif}.stage .n{font-family:var(--num);font-weight:700}
+.side{position:absolute;bottom:14px;padding:5px 13px;border-radius:16px;background:var(--ink);color:#fff;font-size:14px;line-height:1.5;pointer-events:none;transition:opacity .2s}.side.l{left:14px}.side.r{right:14px}
+.grip{position:absolute;top:0;bottom:0;width:44px;margin-left:-22px;cursor:ew-resize;touch-action:none}.grip::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 6px #141d2b55}.grip span{position:absolute;left:1px;top:62%;width:42px;height:42px;border-radius:21px;background:#fff;box-shadow:0 2px 10px #141d2b40;display:grid;place-items:center}
+.rnd{width:42px;height:42px;border-radius:21px;background:#ffffffd9;display:grid;place-items:center;box-shadow:0 1px 6px #141d2b1f}.rnd[aria-pressed=true]{background:var(--ink);color:#fff}.over{position:absolute;z-index:2;top:calc(var(--top) + 12px)}.over.l{left:12px}.ttl{display:flex;align-items:center;padding-right:15px;border-radius:21px;background:#ffffffd9;box-shadow:0 1px 6px #141d2b1f;font-weight:600;font-size:14px}.ttl .rnd{width:38px;height:40px;background:none;box-shadow:none}.over.r{right:12px}
+/* 上课 */
+#lesson{position:relative;min-height:100dvh;padding-bottom:calc(var(--bot) + 92px)}#lesson .stage,#ab{height:61dvh;min-height:320px}#lesson.busy .stage{height:46dvh}#meter{padding:8px 8px 0 18px;display:grid;grid-template-columns:1fr auto 44px;gap:10px;align-items:center}#voice{height:40px;display:grid;place-items:center;border-radius:12px;color:var(--sub)}#voice[aria-pressed=true]{color:#fff;background:var(--ink)}#voice .ic{width:20px;height:20px}#meter .tape{height:12px}#pos{font:700 15px/1 var(--num);color:var(--sub)}
+#say{padding:8px 18px 0}#say h2{font-size:22px;line-height:1.35}#say>p{font-size:17px;line-height:1.65;margin-top:4px;color:#2f3a49}.res{margin:12px 18px 0;scroll-margin-bottom:calc(var(--bot) + 110px);border-radius:14px;padding:11px 14px;background:#dcefe5;color:#0d4f34}.res.no{background:#f7e0da;color:#7c2918}
+.ctl{padding:10px 18px 0;display:grid;gap:10px}.row{display:grid;gap:6px}.row>span{font-size:14px;color:var(--sub)}.row>span b{color:var(--ink);font-weight:600}.row.in{grid-template-columns:70px 1fr;align-items:center}.row.in>span{line-height:1.4}.row.in b{display:block;font-size:15px}.row.in .scr{margin:0 -18px 0 0;padding-left:5px}.row.in .dot{width:36px;height:36px}.scr{display:flex;gap:8px;overflow-x:auto;margin:0 -18px;padding:2px 18px;scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:9px 15px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:15px;line-height:1.5}.chip[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+.dot{flex:none;width:40px;height:40px;border-radius:20px;background:var(--c);box-shadow:inset 0 0 0 1px #141d2b26}.dot[aria-pressed=true]{box-shadow:inset 0 0 0 1px #141d2b26,0 0 0 2px var(--bg),0 0 0 4px var(--ink)}.row .scr:has(.dot){gap:12px;padding-block:5px}
+.chk{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 8px;font-size:14px;line-height:1.7}.chk span{display:flex;gap:5px;align-items:center;color:var(--ok);white-space:nowrap}.chk span.no{color:var(--no)}.chk svg{width:14px;height:14px;stroke-width:2.800;flex:none}
+.opts{display:grid;gap:9px;margin-top:12px}.opts button{background:var(--card);box-shadow:inset 0 0 0 1px var(--line);border-radius:14px;padding:13px 16px;font-size:16px}.opts .r{background:var(--ok);color:#fff;box-shadow:none;font-weight:600}.opts .w{background:#f7e0da;color:#7c2918;box-shadow:none}
+#ab{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:#fff}#ab button{position:relative;background:var(--stage);overflow:hidden}#ab canvas{position:absolute;inset:0;width:100%;height:100%}#ab span{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);min-width:44px;text-align:center;padding:6px 14px;border-radius:18px;background:#fff;font-weight:600;white-space:nowrap}#ab .r span{background:var(--ok);color:#fff}#ab .w span{background:var(--no);color:#fff}#ab .dim canvas{opacity:.35}
+#bar{position:fixed;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);display:grid;grid-template-columns:1fr 1.7fr;gap:10px;padding:18px 18px max(14px,calc(var(--bot) - 4px));background:linear-gradient(#f3f5f700,var(--bg) 26%)}#bar button{height:52px;border-radius:16px;text-align:center;font-size:17px}#prev{background:var(--key)}#prev:disabled{opacity:.4}#next{background:var(--ink);color:#fff;font-weight:600}#next.wait{background:var(--key);color:var(--sub);font-weight:400}
+/* 试衣间 */
+#room{padding-bottom:calc(var(--bot) + 96px)}#room .stage{height:48dvh;min-height:330px}#room .over.l{left:18px;top:calc(var(--top) + 14px);font-size:20px;font-weight:700}.buy{position:absolute;z-index:2;right:14px;bottom:14px;background:var(--tape);border-radius:20px;padding:9px 17px;font-weight:600;font-size:15px}#room .chk p{grid-column:1/-1;font-size:17px;font-weight:600;line-height:1.5;margin-bottom:3px}#room .chk p.no{color:var(--no)}
+#room .chk{padding:12px 18px 4px}.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:6px 18px 0;border-bottom:1px solid var(--line)}.tabs button{text-align:center;padding:9px 0 10px;color:var(--sub);font-size:15px}.tabs [aria-selected=true]{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px var(--ink)}
+.pcs{gap:10px;align-items:flex-start}.pc{flex:none;width:86px;font-size:13px;line-height:1.35;text-align:center;color:var(--sub);position:relative}.pc img,.pc canvas{display:block;width:86px;height:104px;border-radius:14px;background:var(--stage);margin-bottom:5px}.pc[aria-pressed=true]{color:var(--ink);font-weight:600}.pc[aria-pressed=true] img,.pc[aria-pressed=true] canvas{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}.pc .x{position:absolute;right:-2px;top:-2px;width:30px;height:30px;border-radius:15px;background:#fff;display:grid;place-items:center;box-shadow:0 1px 5px #141d2b33}.pc .x svg{width:13px;height:13px}
+/* 清单 */
+#me{margin-top:18px;border-radius:20px;background:var(--card);padding:16px 18px}#me h2{font-size:17px}#me .in{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}#me label{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:baseline;border-bottom:2px solid var(--ink);padding:4px 2px;font-size:15px}#me input{width:100%;border:0;background:none;padding:0;text-align:right;font:700 24px/1.2 var(--num);border-radius:0;outline-offset:4px;-webkit-user-select:text;user-select:text}#me input::placeholder{color:#b4bdc6}#me dl{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;margin:0}#me dt{font-size:13px;color:var(--sub);grid-row:1}#me dd{margin:0;font:700 21px/1.3 var(--num);grid-row:2}
+.grp{margin-top:32px}.grp>h2{font-size:19px;display:flex;justify-content:space-between;align-items:baseline}.grp>h2 em{font:700 19px/1 var(--num)}.it{display:grid;grid-template-columns:104px 1fr;gap:4px 15px;padding:16px 0;scroll-margin-top:20px}.it+.it{border-top:1px solid var(--line)}.it>.ph{grid-row:1/3;width:104px;height:139px;border-radius:14px;overflow:hidden;background:var(--key)}.ph img{width:100%;height:100%;object-fit:cover;display:block}.it h3{font-size:16px;line-height:1.4}.it .m{font-size:14px;color:var(--sub);line-height:1.55}.it .m b{color:var(--ink);font-weight:600}.pr{font:700 22px/1.2 var(--num);margin:4px 0 3px}.pr s{font-size:15px;color:var(--sub);font-weight:400;margin-left:7px}.it p{font-size:14px;line-height:1.55;margin-top:3px}.act{display:flex;gap:9px;align-self:end;margin-top:7px}.go{flex:1;text-align:center;background:var(--tape);border-radius:12px;padding:10px 0;font-weight:600;font-size:15px}.own{flex:none;border-radius:12px;padding:10px 15px;background:var(--key);font-size:15px}.own[aria-pressed=true]{background:var(--ink);color:#fff}.it.has{opacity:.62}
+.mini{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;padding:9px 0}.mini+.mini{border-top:1px solid var(--line)}.mini .ph{width:54px;height:66px;border-radius:10px;overflow:hidden;background:var(--key)}.mini b{display:block;font-size:15px;line-height:1.4}.mini .go{padding:8px 14px;font-size:14px}.uses{margin-top:16px}.uses h3{font-size:15px;color:var(--sub);font-weight:400}
+dialog{border:0;padding:20px 18px calc(var(--bot) + 20px);width:min(100%,520px);max-width:none;max-height:82dvh;margin:auto auto 0;border-radius:24px 24px 0 0;background:var(--bg);color:var(--ink);overflow:auto}dialog::backdrop{background:#141d2b66}dialog[open]{animation:up .28s cubic-bezier(.2,.8,.3,1)}dialog header{display:flex;justify-content:space-between;align-items:center}dialog h2{font-size:20px}@keyframes up{from{transform:translateY(40%)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="home" class="page"></main>
+<main id="lesson" hidden><div id="slot1"></div><div id="ab" hidden></div><div id="meter"><div class="tape"><i></i></div><span id="pos"></span><button id="voice" aria-label="朗读" aria-pressed="false"></button></div><div id="say" aria-live="polite"></div><div id="ctl" class="ctl"></div><div id="res" aria-live="polite"></div><div id="bar"><button id="prev">上一步</button><button id="next">下一步</button></div></main>
+<main id="room" hidden><div id="slot2"></div><div id="rchk" class="chk"></div><div class="tabs" role="tablist"></div><div id="rctl" class="ctl"></div></main>
+<main id="shop" class="page" hidden></main>
+<nav role="tablist"><button role="tab" data-go="">课程</button><button role="tab" data-go="room">试衣间</button><button role="tab" data-go="shop">清单</button></nav>
+<dialog id="sheet" aria-label="这身怎么买"></dialog>
+<script>// 换装：图层染色、叠起来画。坐标都用原图的 1024×1536
+(function(g){
+const pics={},cache=new Map();let GEO,BASE='';
+const COL={white:['白色','#f1f0ec'],cream:['乳白','#e6dfcf'],lgray:['浅灰','#b9bbbd'],gray:['灰色','#85888c'],coal:['深灰','#474a4f'],black:['黑色','#1f2023'],navy:['藏青','#232d47'],indigo:['深牛仔蓝','#2e3c58'],mid:['中牛仔蓝','#5b7596'],pale:['浅牛仔蓝','#9db4cb'],sky:['浅蓝','#bccfe3'],olive:['橄榄绿','#5a5d40'],khaki:['浅卡其','#d3b594'],camel:['驼色','#a77d50'],brown:['深棕','#4b382c'],wine:['酒红','#642633'],orange:['橙色','#d5672b'],yellow:['亮黄','#e2b51f'],green:['亮绿','#3c9a55']};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+const pic=f=>pics[f]||(pics[f]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{delete pics[f];no(f)};i.src=BASE+f}));
+// 明暗 150 是这块布的中间亮度。浅色压得轻一点，深色多给一点高光，不然一团黑；快到纯白时慢慢收住
+function lut(hex){const c=rgb(hex),L=.3*c[0]+.59*c[1]+.11*c[2],k=1.25-.62*L,lift=.13*(1-L)**2;return c.map(v=>{const o=new Uint8ClampedArray(256);for(let i=0;i<256;i++){const r=i/150;let x=v*r**k+lift*(r-1);if(x>.88)x=.88+.12*(1-Math.exp(-(x-.88)/.12));o[i]=255*x}return o})}
+function tint(im,key,hex){const id=key+hex;if(cache.has(id)){const v=cache.get(id);cache.delete(id);cache.set(id,v);return v}
+  const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+  if(hex){const d=x.getImageData(0,0,c.width,c.height),a=d.data,[R,G,B]=lut(hex);for(let i=0;i<a.length;i+=4){const s=a[i];a[i]=R[s];a[i+1]=G[s];a[i+2]=B[s]}x.putImageData(d,0,0)}
+  cache.set(id,c);if(cache.size>60)cache.delete(cache.keys().next().value);return c}
+const hexOf=k=>COL[k]?COL[k][1]:k;
+// look：t 上身款式 tc 颜色 ic 内搭颜色，p 裤子 pc 颜色，sc 鞋 bc 皮带
+const parts=l=>{const T=GEO[l.t],P=GEO[l.p],o=[];if(T.back)o.push([T.back,l.tc]);o.push([P.shoe,l.sc],[P.pants,l.pc],[P.belt,l.bc||'black'],[T.skin,null]);if(T.inn)o.push([T.inn,l.ic||'white']);o.push([T.out,l.tc]);return o};
+const got={},ready=l=>Promise.all(parts(l).map(async p=>{got[p[0].f]=await pic(p[0].f)}));
+// 图都取到以后再画。box：看原图的哪一块，铺满画布
+function paint(x,l,box){const k=x.canvas.width/box[2],X=v=>(v-box[0])*k,Y=v=>(v-box[1])*k,f=GEO[l.p].geo.floor;x.imageSmoothingQuality='high';
+  for(const cx of[398,616]){const e=x.createRadialGradient(0,0,0,0,0,1);e.addColorStop(0,'#1a222e66');e.addColorStop(.5,'#1a222e2b');e.addColorStop(1,'#1a222e00');x.save();x.translate(X(cx),Y(f-6));x.scale(92*k,15*k);x.fillStyle=e;x.fillRect(-1,-1,2,2);x.restore()}
+  for(const[p,c]of parts(l))x.drawImage(tint(got[p.f],p.f,c&&hexOf(c)),X(p.b[0]),Y(p.b[1]),p.b[2]*k,p.b[3]*k)}
+g.Doll={COL,rgb,parts,ready,paint,init:(G,b='')=>{GEO=G;BASE=b},geo:n=>GEO[n].geo};
+})(typeof window==='undefined'?module.exports:window);
+</script><script>// 判断一身搭得怎么样，以及尺码换算。网页和自检共用
+(function(g){
+const hex2=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+function lab(h){const l=hex2(h).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,X=f((l[0]*.4124+l[1]*.3576+l[2]*.1805)/.9505),Y=f(l[0]*.2126+l[1]*.7152+l[2]*.0722),Z=f((l[0]*.0193+l[1]*.1192+l[2]*.9505)/1.089);return[116*Y-16,500*(X-Y),200*(Y-Z)]}
+const dE=(a,b)=>{a=lab(a);b=lab(b);return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])},dL=(a,b)=>Math.abs(lab(a)[0]-lab(b)[0]);
+const SKIN='#d8ab88'; // 图里这个人脖子的颜色
+const FAM={white:'黑白灰',cream:'黑白灰',lgray:'黑白灰',gray:'黑白灰',coal:'黑白灰',black:'黑白灰',navy:'蓝',indigo:'蓝',mid:'蓝',pale:'蓝',sky:'蓝',olive:'绿',khaki:'棕',camel:'棕',brown:'棕',wine:'红',orange:'橙',yellow:'黄',green:'亮绿'},LOUD=['orange','yellow','green'];
+const TOP={base:'厚长袖 T 恤',t_thin:'薄长袖，小一码',t_big:'长袖，大两码',t_tuck:'长袖，前面塞一点',t_full:'长袖，全塞进去',k_cable:'粗针毛衣',k_inner:'毛衣，露一圈边',k_tuck:'毛衣，前面塞一点',s_open:'敞开的衬衫',h_zip:'半拉链卫衣',j_har:'短夹克',d_puff:'短羽绒服',d_long:'长羽绒服',c_coat:'大衣'};
+const BOT={p_straight:'直筒裤',p_wide:'宽腿裤',p_skinny:'紧身裤',p_long:'直筒，长一截',p_boot:'直筒裤配皮鞋'};
+const OPEN=['s_open','j_har','d_puff','c_coat'],INN=[...OPEN,'k_inner','h_zip'];
+// 衣摆把人分成两段：从领口到衣摆，从衣摆到鞋底
+const ratio=(l,geo)=>{const T=geo(l.t),f=geo(l.p).floor,a=T.hem-133,b=f-T.hem;return{up:Math.round(a/(a+b)*100)/10,down:Math.round((100-a/(a+b)*100))/10,hem:T.hem,floor:f}};
+function judge(l,COL,geo){const h=k=>COL[k][1],near=OPEN.includes(l.t)?l.ic:l.tc,r=ratio(l,geo),out=[];
+  const fit=l.t==='t_thin'?'上衣小了，贴在身上，肩显得更窄':l.t==='t_big'?'上衣大了，肩线掉到胳膊上':l.p==='p_skinny'?'裤子太紧，腿的粗细全露出来':l.p==='p_wide'&&l.t==='d_long'?'上下都太宽，人没了形状':'';out.push({k:'fit',t:'大小合适',tip:fit});
+  out.push({k:'len',t:'腿没被盖短',tip:r.down<5.5?'衣摆太低，腿被盖短了':''});
+  out.push({k:'cuff',t:'裤长刚好',tip:l.p==='p_long'?'裤脚堆在鞋上，改短一点':''});
+  const face=dE(h(near),SKIN);out.push({k:'skin',t:'衬得脸精神',tip:face<16?`${COL[near][0]}和肤色太近，脸会发灰`:''});
+  const d=dL(h(l.tc),h(l.pc)),mid=INN.includes(l.t)&&l.t!=='h_zip'&&dL(h(l.ic),h(l.tc))>25&&dL(h(l.ic),h(l.pc))>25;out.push({k:'tone',t:'上下分得开',tip:d<11&&!mid?'上下一样深，糊成一块':''});
+  const used=[l.tc,l.pc,l.sc,...(INN.includes(l.t)?[l.ic]:[]),...(l.t==='t_full'?[l.bc]:[])],n=new Set(used.map(c=>FAM[c])).size,loud=new Set(used.filter(c=>LOUD.includes(c))).size;
+  out.push({k:'few',t:'颜色不多',tip:n>3?`有 ${n} 种颜色，减到三种以内`:loud>1?'两种亮色在抢，留一种就够':''});
+  return out.map(x=>({...x,ok:!x.tip}))}
+const S=['XS','S','M','L','XL','XXL'];
+const top=h=>{const c=[0,162.5,168,173,179,184];let i=0;c.forEach((v,n)=>{if(h>=v)i=n});return S[i]};
+const loose=h=>S[Math.max(0,S.indexOf(top(h))-1)];
+// 优衣库直筒牛仔裤的建议腰围，单位厘米
+const JEAN=[[68.5,27,'160/68A'],[71,28,'160/70A'],[73.5,29,'165/74A'],[76,30,'165/76A'],[78.5,31,'170/78A'],[81.5,32,'170/82A'],[84,33,'175/84A'],[86.5,34,'175/86A'],[89,35,'175/88A'],[91.5,36,'180/90B'],[96.5,38,'180/96B'],[101.5,40,'185/100B'],[106.5,42,'185/106C'],[112,44,'185/112C'],[117,46,'190/116C']];
+const jean=w=>JEAN.find(j=>j[0]>=w)||null,pant=w=>w<67?'XS':w<76?'S':w<=84?'M':w<=92?'L':w<=100?'XL':w<=108?'XXL':null;
+const belt=w=>{const b=[[104,'M'],[113,'L'],[122,'XL'],[131,'XXL']].find(b=>b[0]>=w+5.5+15);return b?`${b[1]}（全长 ${b[0]} 厘米）`:null};
+function size(kind,me){const h=+me.h,w=+me.w;if(kind==='top')return h?top(h):'';if(kind==='loose')return h?loose(h):'';if(!w)return'';if(kind==='jean'){const j=jean(w);return j?`${j[1]}（${j[2]}）`:'去店里量'}if(kind==='pant')return pant(w)||'去店里量';if(kind==='belt')return belt(w)||'去店里量';return''}
+Object.assign(g,{Rule:{lab,dE,dL,FAM,TOP,BOT,INN,OPEN,ratio,judge,size}});
+})(typeof window==='undefined'?module.exports:window);
+</script><script>// 课程内容。s 是这一步穿什么（没写的沿用这一课的 base），view 是看哪一段；go 依次换；vs 左右对比，拖中间那条线
+// mark 是画面上的标注，坐标按 1024×1536 的原图；tape 显示量身高比例的皮尺；try 是动手题；pick 选择题；ab 选哪身更好
+(function(g){
+const B={t:'base',tc:'white',ic:'white',p:'p_straight',pc:'indigo',sc:'white',bc:'brown'};
+const PART=[
+ {n:'大小和料子',todo:'翻一遍衣柜，挑出肩线不在肩膀边上的，放一边',pass:'剩下的每一件，说得出它合身在哪'},
+ {n:'长短比例',todo:'站到镜子前，把上衣前面塞一点，塞之前塞之后各拍一张全身照',pass:'两张放一起，看得出哪张腿更长'},
+ {n:'颜色',todo:'对着窗户，把每件上衣举到下巴底下，挑出最精神的三件',pass:'出门前能说出今天这身是哪几种颜色'},
+ {n:'搭起来',todo:'用现在有的衣服，搭一身里外两层的',pass:'脱掉外面那件，里面还是完整的一身'},
+ {n:'去买',todo:'拿最合身的一件平铺，量肩宽、胸宽、衣长，记在手机里',pass:'下次网购，不用猜尺码'}];
+const LESSONS=[
+{id:'size',part:0,name:'合身看肩线',sub:'一条缝，就知道大小对不对',base:{tc:'gray'},view:'up',thumb:{t:'t_big',tc:'gray'},items:['waffle','tee'],steps:[
+ {h:'先找到肩线',p:'袖子和身子接起来的那条缝，叫肩线。它正好落在肩膀骨头的边上，这件衣服就合身。',mark:[{x:330,y:166,t:'两边的缝，都在肩膀边上',to:[512,270]},{x:695,y:166,to:[512,270]}]},
+ {h:'小了，全贴在身上',p:'左边小一码：胸口绷着，胳膊有多细全看得见，肩也显得更窄。右边是合身的。拖中间那条线对比。',vs:[{t:'t_thin'},{},'小一码','合身']},
+ {h:'大了，肩线掉到胳膊上',p:'左边大两码：肩线往下掉了一截，袖子堆着，衣摆盖住大腿根，像借来的。',view:'full',vs:[{t:'t_big'},{},'大两码','合身'],mark:[{x:286,y:297,t:'掉到这里了',to:[150,392]}]},
+ {h:'袖子到手腕骨头',p:'手自然放下，袖口停在手腕骨头那里。盖住手背就长了，露出一截小臂就短了。',view:'hand',mark:[{x:236,y:668,x2:292,t:'停在这',to:[330,610]}]},
+ {h:'试衣服，做三个动作',p:'两手往前抱一下，两只胳膊举起来，再坐下。后背不绷、肚皮不露、扣子不开，才买。',view:'full'}],
+ try:[{q:'给他换一件合身的',s:{t:'t_big'},view:'full',show:{t:['t_thin','base','t_big']},ok:s=>s.t==='base',yes:'对，肩线回到肩膀边上，人一下就利落了。'}],
+ pick:[{q:'毛衣寄到了，肩线掉到胳膊上三指宽，怎么办？',a:['换小一号','拿去改肩'],r:0,why:'肩膀最难改，改一次的钱快够买件新的了。先保证肩膀合适，袖子长、裤子长都好改。'}]},
+
+{id:'thick',part:0,name:'瘦的人，穿厚一点',sub:'想显壮靠料子，不靠大一号',base:{t:'k_cable',tc:'navy'},view:'up',thumb:{t:'k_cable',tc:'navy'},items:['cable','rib','halfzip'],steps:[
+ {h:'同一个人，差一件毛衣',p:'左边是贴身薄长袖，右边是粗针毛衣。人没变，肩膀和胳膊看着宽了一圈。',vs:[{t:'t_thin',tc:'navy'},{},'薄的','厚的']},
+ {h:'T 恤也要挑厚的',p:'手伸进去，隔着布看不清手的颜色，就够厚。厚的能自己撑住，不会贴着胸口往下垂。',s:{t:'base',tc:'white'}},
+ {h:'有纹路的更显厚',p:'麻花、坑条、华夫格，这种摸着有起伏的，比平平一片的显壮。',s:{tc:'cream'},view:'neck'},
+ {h:'要宽松款，别买大两码',p:'左边是普通款买大了，右边是本来就做得宽松的卫衣。宽松款的长度还停在胯骨，不会拖下去。',view:'full',vs:[{t:'t_big',tc:'olive'},{t:'h_zip',tc:'olive'},'买大两码','宽松款']},
+ {h:'宽松款，不用再加大',p:'衣服名字里写着「宽松」的，宽度已经加过了。照平时的号买，或者小一号。',s:{t:'h_zip',tc:'coal'}}],
+ try:[{q:'让他上身看着有分量，衣服别盖过胯',s:{t:'t_thin',tc:'navy'},view:'full',show:{t:['t_thin','base','t_big','h_zip','k_cable']},ok:s=>['h_zip','k_cable'].includes(s.t),yes:'这件够厚，长度也刚好。'}]},
+
+{id:'pants',part:0,name:'裤子选直筒',sub:'裤型和裤长，各看一眼',base:{tc:'white',pc:'indigo'},view:'full',thumb:{p:'p_long',pc:'pale'},tv:'feet',items:['jeans','warm','wide'],steps:[
+ {h:'直筒最不挑人',p:'从大腿到裤脚差不多一样宽，腿粗腿细都看不出来。只买一条，就买它。'},
+ {h:'紧身裤，腿全露出来',p:'左边腿细得很明显，上身穿厚一点，人就头重脚轻。',s:{t:'k_cable',tc:'gray'},vs:[{t:'k_cable',tc:'gray',p:'p_skinny'},{t:'k_cable',tc:'gray'},'紧身','直筒']},
+ {h:'宽腿裤，上衣要短',p:'宽腿裤随意、舒服，但是上衣得利落。上下都又大又长，人就没形状了。',vs:[{t:'t_big',tc:'gray',p:'p_wide',pc:'pale'},{t:'t_tuck',tc:'white',p:'p_wide',pc:'pale'},'上下都松','上衣收住']},
+ {h:'裤长：刚碰到鞋面',p:'左边长了一截，全堆在鞋上，腿短了，人也显邋遢。右边裤脚刚碰到鞋面，干净。',view:'feet',vs:[{p:'p_long',pc:'pale'},{pc:'pale'},'长一截','刚好']},
+ {h:'裤子长了，去改短',p:'穿上平时穿的鞋，站直，让人在鞋面的位置别一根针。牛仔裤先洗一次再改，有的会缩水。',view:'feet',mark:[{x:356,y:1382,x2:466,t:'改到这',to:[512,1230]},{x:562,y:1382,x2:660,to:[512,1230]}]}],
+ try:[{q:'把裤子换对',s:{t:'k_cable',tc:'navy',p:'p_long',pc:'pale'},show:{p:['p_skinny','p_long','p_straight']},ok:s=>s.p==='p_straight',yes:'直筒，裤脚刚碰到鞋面。'}],
+ pick:[{q:'网上看中一条裤子，想知道长不长，看哪个数？',a:['总裤长','内长'],r:1,why:'内长是从裆到裤脚。拿自己最合适的那条，平铺量一下内长，对着买就行。'}]},
+
+{id:'ratio',part:1,name:'衣摆停在哪',sub:'腿从衣摆往下算',base:{tc:'white',pc:'black'},view:'full',tape:1,thumb:{t:'t_tuck',tc:'white',pc:'black'},items:['tee','waffle','belt'],steps:[
+ {h:'衣摆是分界线',p:'别人看你的腿，是从衣摆开始算的。这件停在胯骨，右边皮尺量出来，大约上 4 下 6，这就很好。'},
+ {h:'衣服一长，腿就短',p:'人没变，裤子没变，只是衣摆低了一截，腿看着短了一大块。',s:{tc:'gray'},go:[{t:'t_big'}]},
+ {h:'前面塞一点，腿就长',p:'只塞肚子前面巴掌宽的一块，两边和后面放下来。衣摆往上走，腿就长了。',go:[{t:'t_tuck'}]},
+ {h:'毛衣也能这么塞',p:'塞的时候别扯平，留一点松。太厚塞不进去就算了，短一点的毛衣本来就不用塞。',s:{t:'k_tuck',tc:'cream',pc:'indigo'}},
+ {h:'全塞进去，要正式一点',p:'腰线最高，腿最长，也最看身材。要系皮带，上衣也要平整。',s:{t:'t_full',tc:'navy',pc:'khaki',sc:'white',bc:'brown'}}],
+ try:[{q:'让下半身占到 6.5 以上',s:{tc:'white'},show:{t:['t_big','base','t_tuck','t_full']},ok:(s,x)=>x.ratio.down>=6.5,yes:'衣摆一抬，腿就长了，一分钱没花。'}]},
+
+{id:'coat',part:1,name:'冬天的外套',sub:'短的显腿长，长的敞开穿',base:{t:'d_puff',tc:'navy',ic:'lgray',pc:'black'},view:'full',tape:1,thumb:{t:'d_puff',tc:'navy',ic:'lgray',pc:'black'},items:['puff','coat','rib'],steps:[
+ {h:'短羽绒服，腿还在',p:'长度到胯骨，腿一点没被盖住。平时上班、出门，一件就够。'},
+ {h:'长羽绒服，暖和但压个子',p:'长过膝盖，腿只剩一小截。零下十几度，要在外面站很久，再穿它。',go:[{t:'d_long',tc:'black'}]},
+ {h:'大衣敞开穿',p:'大衣到膝盖附近。敞开穿，里面那道腰线还看得见，腿就不会短。扣上更暖，也更正式。',s:{t:'c_coat',tc:'coal',ic:'white',pc:'black'}},
+ {h:'春天秋天，换短夹克',p:'肩膀那里是硬挺的，衣摆收在胯上，肩宽腿长都占了。',s:{t:'j_har',tc:'olive',ic:'white',pc:'indigo'}},
+ {h:'最贵的那件，买最好配的颜色',p:'一个冬天就那一两件外套，天天穿。藏青、黑、深灰，下面配什么裤子都行。',s:{tc:'black',ic:'lgray',pc:'mid'}}],
+ try:[{q:'冬天出门，要暖和，腿也别盖短',s:{t:'d_long',tc:'black',ic:'lgray',pc:'mid'},show:{t:['d_long','s_open','d_puff','c_coat']},ok:s=>['d_puff','c_coat'].includes(s.t),yes:'暖和，衣摆那道线也还在。'}]},
+
+{id:'face',part:2,name:'脸旁边的颜色',sub:'上衣别和肤色一个色',base:{t:'base',tc:'khaki',pc:'indigo'},view:'up',thumb:{tc:'khaki'},items:['cable','oxford','rib'],steps:[
+ {h:'和肤色太近，人发灰',p:'浅卡其和皮肤差不多深浅，脖子和衣服连成一片，脸就没精神。'},
+ {h:'一拉开，脸就亮了',p:'依次换成藏青、白、灰、橄榄绿。别看衣服，看脸和脖子。',go:[{tc:'navy'},{tc:'white'},{tc:'gray'},{tc:'olive'}]},
+ {h:'拿不准就这四种',p:'白、灰、藏青、黑。和谁都能配，买错的可能最小。',s:{t:'k_cable',tc:'navy'}},
+ {h:'喜欢卡其，穿到腿上',p:'同一种颜色，离脸远一点就没事。藏青上衣配卡其裤子，很稳。',view:'full',s:{t:'k_cable',tc:'navy',pc:'khaki'}},
+ {h:'在店里怎么看',p:'拿到窗边，把衣服举到下巴底下照镜子。店里的灯偏黄，灯底下看不准。',s:{t:'base',tc:'sky'}}],
+ try:[{q:'换个颜色，让他的脸亮起来',s:{},show:{tc:['khaki','white','gray','navy','olive','black']},ok:(s,x)=>x.by.skin.ok,yes:'脖子和领口一下就分开了。'}]},
+
+{id:'tone',part:2,name:'颜色不过三',sub:'一身三种颜色以内，深浅拉开',base:{tc:'white',pc:'indigo'},view:'full',thumb:{t:'base',tc:'white',pc:'black'},items:['oxford','jeans','warm'],steps:[
+ {h:'一样深，就糊成一块',p:'左边上下都是深色，远看像一根柱子。右边换件白的，人就分出上下了。',vs:[{t:'base',tc:'navy',pc:'black',sc:'black'},{t:'base',tc:'white',pc:'black',sc:'white'},'一样深','拉开了']},
+ {h:'上浅下深最稳',p:'白上衣配深色裤子，出门前没时间想，就穿这个。'},
+ {h:'反过来也行',p:'上深下浅，轻松一点，适合周末。',s:{t:'k_cable',tc:'navy',pc:'pale'}},
+ {h:'一身不超过三种颜色',p:'衣服、裤子、鞋、里面露出来的，都算。先看四种颜色挤在一起，再看减掉以后。',s:{t:'s_open',tc:'wine',ic:'yellow',pc:'khaki',sc:'black'},go:[{ic:'white',sc:'white'},{tc:'navy'}]},
+ {h:'深浅不同的蓝，只算一种',p:'深蓝、浅蓝都算蓝。黑、白、灰合起来也只算一种。所以藏青毛衣、浅牛仔裤、白鞋，一共两种颜色。',s:{t:'k_cable',tc:'navy',pc:'pale'}},
+ {h:'鞋的颜色，在身上找一个',p:'上面有白，鞋就穿白。上下能对上，就不会错。',s:{t:'j_har',tc:'black',ic:'white',pc:'mid',sc:'white'}}],
+ try:[{q:'把颜色改到都打勾',s:{t:'s_open',tc:'orange',ic:'yellow',pc:'olive',sc:'black'},show:{tc:['orange','white','navy','lgray'],ic:['yellow','white','gray'],pc:['olive','black','indigo','khaki'],sc:['white','black']},ok:(s,x)=>x.by.few.ok&&x.by.tone.ok&&x.by.skin.ok,yes:'颜色少了，人反而更显眼。'}]},
+
+{id:'blue',part:2,name:'藏青配牛仔裤',sub:'蓝配蓝可以，就怕一样深',base:{t:'k_cable',tc:'navy',pc:'pale'},view:'full',thumb:{t:'k_inner',tc:'navy',ic:'white',pc:'indigo'},items:['cable','jeans','wide'],steps:[
+ {h:'怕的是一样深',p:'左边两件深蓝，差一点又没对上，像没配好的一套。右边一深一浅，就是故意的。',vs:[{pc:'indigo'},{pc:'pale'},'一样深','一深一浅']},
+ {h:'浅牛仔裤配藏青，最省心',p:'深浅差得够远，鞋穿白的，这一身不用再想。'},
+ {h:'两件都深，中间露一圈白',p:'里面穿件白 T，领口和衣摆各露一点，把两块深蓝隔开。',s:{pc:'indigo'},go:[{t:'k_inner',ic:'white'}]},
+ {h:'深牛仔裤，上面放浅的',p:'白、乳白、浅灰，放上去都好看。浅蓝也行，因为深浅差得多。',s:{t:'base',tc:'white',pc:'indigo'},go:[{tc:'cream'},{tc:'lgray'},{tc:'sky'}]}],
+ try:[{q:'不换裤子，也不换藏青，把上下分开',s:{pc:'indigo'},show:{t:['k_cable','k_tuck','k_inner']},ok:(s,x)=>s.tc==='navy'&&x.by.tone.ok,yes:'露一圈白就够了。'}]},
+
+{id:'layer',part:3,name:'里外两层',sub:'多一层，人就立体了',base:{t:'s_open',tc:'white',ic:'gray',pc:'indigo'},view:'up',thumb:{t:'s_open',tc:'sky',ic:'white',pc:'indigo'},items:['shirt','tee','har'],steps:[
+ {h:'衬衫敞开当外套',p:'两边衣襟是两条竖线，身子看着更长。外面那层还能把肩膀撑出来，瘦的人穿最合适。',vs:[{t:'base',tc:'gray'},{},'只穿一件','加件衬衫']},
+ {h:'两层颜色要分开',p:'里外一个颜色，等于没叠。里浅外深、外浅里深都行。',s:{tc:'white',ic:'white'},go:[{ic:'black'},{tc:'navy',ic:'white'}]},
+ {h:'毛衣露一圈白边',p:'领口露半指，衣摆露一指。露多了，就像里面那件没穿好。',s:{t:'k_inner',tc:'olive',ic:'white'}},
+ {h:'里面薄，外面厚',p:'贴身的要薄、要平，越往外越厚。反过来穿，胳膊会鼓起来。',view:'full',s:{t:'j_har',tc:'navy',ic:'lgray',pc:'pale'}},
+ {h:'最多三层',p:'T 恤、毛衣或衬衫、外套。进屋脱掉外套，剩下的还得是完整的一身。',view:'full',s:{t:'d_puff',tc:'navy',ic:'gray',pc:'black'}}],
+ try:[{q:'搭一身两层的，里外分得开',s:{t:'base',tc:'navy',ic:'navy',pc:'pale'},view:'full',show:{t:['base','s_open','j_har','k_inner'],tc:['navy','white','olive'],ic:['navy','white','gray']},ok:(s,x)=>x.inn&&x.gap>25&&x.by.tone.ok&&x.by.skin.ok,yes:'脱掉外面那件，里面也能单独见人。'}]},
+
+{id:'shoes',part:3,name:'鞋和皮带',sub:'两样小东西，定下这身有多正式',base:{t:'k_cable',tc:'gray',pc:'black'},view:'full',thumb:{t:'t_full',tc:'white',p:'p_boot',pc:'indigo',sc:'brown',bc:'brown'},tv:'feet',items:['stan','derby','belt','sock'],steps:[
+ {h:'第一双：白板鞋',p:'没有大标志、没有花颜色的那种。牛仔裤、休闲裤都能配，这门课里大半都是它。',view:'feet'},
+ {h:'换皮鞋，正式一档',p:'衣服没动，只换了鞋。见客户、吃正式的饭，穿右边。',vs:[{},{p:'p_boot',sc:'black'},'板鞋','皮鞋']},
+ {h:'皮带和鞋一个颜色',p:'棕鞋配棕皮带，黑鞋配黑皮带。只有上衣塞进去的时候才看得见，平时不用操心。',view:'full',s:{t:'t_full',tc:'white',p:'p_boot',pc:'indigo',sc:'brown',bc:'brown'}},
+ {h:'跑鞋留给跑步',p:'跑鞋底厚、颜色多，配这种简单的衣服，眼睛全被鞋抢走了。',s:{sc:'orange'}},
+ {h:'鞋要干净',p:'白鞋脏了，衣服再好也没用。鞋边拿湿纸巾擦一下，一分钟的事。',view:'feet',s:{sc:'white'}}],
+ try:[{q:'让皮带和鞋对上',s:{t:'t_full',tc:'white',p:'p_boot',pc:'indigo',sc:'brown',bc:'black'},show:{bc:['black','brown'],sc:['black','brown']},ok:s=>s.bc===s.sc,yes:'上下一呼应，就像认真穿过的。'}]},
+
+{id:'buy',part:4,name:'下单前看三个数',sub:'尺码表怎么看',base:{tc:'lgray',pc:'indigo'},view:'up',thumb:{tc:'lgray'},items:['waffle','jeans','puff'],steps:[
+ {h:'先量自己最合身的那件',p:'平铺在床上量三个数：左肩线到右肩线的肩宽，腋下到腋下的胸宽，后领到衣摆的衣长。',view:'body',mark:[{x:332,y:172,x2:693,t:'肩宽',mid:1},{x:372,y:330,x2:650,t:'胸宽',mid:1},{x:512,y:140,y2:650,t:'衣长',mid:1}]},
+ {h:'拿这三个数对尺码表',p:'商品页往下翻，都有尺码表。肩宽差 1 厘米以内，胸宽差 2 厘米以内，就能买。胸宽有时写成「身宽」。'},
+ {h:'常规款看身高，宽松款小一号',p:'常规款按身高选，保证袖子够长。宽松款本来就大，小一号正好。清单页填上身高腰围，会自动算。',vs:[{tc:'coal'},{t:'h_zip',tc:'coal'},'常规款','宽松款']},
+ {h:'裤子看腰围和内长',p:'腰围在肚脐下两指量。内长长一点不怕，能改短，短了就没办法了。',view:'legs',s:{tc:'white'},mark:[{x:500,y:770,y2:1378,t:'内长',mid:1}]},
+ {h:'一件衣服，先想三身',p:'付钱之前，在脑子里拿它和家里的衣服搭三身。搭不出来就先不买，再便宜也不买。',view:'full',s:{t:'k_cable',tc:'navy',pc:'indigo'},go:[{pc:'pale'},{pc:'khaki'},{t:'k_inner',pc:'black'}]}],
+ pick:[{q:'常规款你穿 L，这件半拉链卫衣写着「宽松」，买？',a:['XL','M'],r:1,why:'宽松款已经加宽了，小一号，肩膀正好，长度也不拖。'},
+  {q:'两条裤子腰围都合适，一条内长多 3 厘米，一条少 3 厘米，买哪条？',a:['长的','短的'],r:0,why:'长的能改短，短的接不长。'},
+  {q:'打五折的亮橙色外套，家里没有能配的，买吗？',a:['买，太便宜了','不买'],r:1,why:'搭不出三身，便宜也是浪费。'}]},
+
+{id:'exam',part:4,name:'哪身更好',sub:'八道题，看看学会了没有',base:{},view:'full',thumb:{t:'j_har',tc:'olive',ic:'white',pc:'indigo'},steps:[],
+ ab:[{q:'上班穿哪身？',a:{t:'s_open',tc:'white',ic:'lgray',pc:'indigo'},b:{t:'t_thin',tc:'khaki',p:'p_long',pc:'pale'},r:0,why:'另一身三处都不对：上衣贴身，颜色和肤色太近，裤脚堆着。'},
+  {q:'哪身腿更长？',a:{t:'t_big',tc:'gray',pc:'black'},b:{t:'t_tuck',tc:'white',pc:'black'},r:1,why:'前面塞一点，衣摆上去了，腿就长了。'},
+  {q:'哪身颜色更舒服？',a:{t:'s_open',tc:'wine',ic:'yellow',pc:'olive',sc:'black'},b:{t:'s_open',tc:'navy',ic:'white',pc:'pale'},r:1,why:'一边四种颜色在抢，一边只有蓝和白。'},
+  {q:'都是藏青毛衣，选哪身？',a:{t:'k_inner',tc:'navy',ic:'white',pc:'indigo'},b:{t:'k_cable',tc:'navy',pc:'indigo'},r:0,why:'两件都深，中间要露一圈白才分得开。'},
+  {q:'粗毛衣配哪条裤子？',a:{t:'k_cable',tc:'cream',p:'p_skinny',pc:'indigo'},b:{t:'k_cable',tc:'cream',pc:'indigo'},r:1,why:'上面厚，下面太紧，人就头重脚轻。直筒刚好接住。'},
+  {q:'零度，走路去上班，穿哪身？',a:{t:'d_puff',tc:'navy',ic:'gray',pc:'black'},b:{t:'d_long',tc:'black',pc:'black'},r:0,why:'走路不久站，短的够暖，腿也没被盖住。'},
+  {q:'哪身脸更精神？',a:{t:'base',tc:'khaki',pc:'indigo'},b:{t:'base',tc:'white',pc:'indigo'},r:1,why:'浅卡其离皮肤太近。白的一衬，脸就亮了。',view:'up'},
+  {q:'周末宽腿裤，上面穿哪件？',a:{t:'t_tuck',tc:'white',p:'p_wide',pc:'pale'},b:{t:'t_big',tc:'gray',p:'p_wide',pc:'pale'},r:0,why:'下面宽，上面就要收住。'}]}];
+// 试衣间里搭好的几身
+const PRESET=[
+ {id:'w1',n:'上班',l:{t:'s_open',tc:'white',ic:'lgray',pc:'indigo',sc:'white'}},
+ {id:'w2',n:'上班，天冷',l:{t:'d_puff',tc:'navy',ic:'lgray',pc:'black',sc:'white'}},
+ {id:'wk',n:'周末',l:{t:'k_cable',tc:'gray',p:'p_wide',pc:'pale',sc:'white'}},
+ {id:'dt',n:'约会',l:{t:'k_inner',tc:'navy',ic:'white',pc:'indigo',sc:'white'}},
+ {id:'fm',n:'正式一点',l:{t:'c_coat',tc:'coal',ic:'white',p:'p_boot',pc:'black',sc:'black'}},
+ {id:'sp',n:'开春',l:{t:'j_har',tc:'olive',ic:'white',pc:'indigo',sc:'white'}},
+ {id:'hz',n:'在家附近',l:{t:'h_zip',tc:'coal',ic:'white',p:'p_wide',pc:'pale',sc:'white'}}].map(p=>({...p,l:{...B,...p.l}}));
+for(const l of LESSONS){l.base={...B,...l.base};l.thumb={...l.base,...l.thumb}}
+Object.assign(g,{Course:{B,PART,LESSONS,PRESET}});
+})(typeof window==='undefined'?module.exports:window);
+</script><script>// 购物清单。price 是 2026-12-29 在官网查的，网页打开时会再查一次；stock 是当天的库存情况
+(function(g){
+const U='https://www.uniqlo.cn/product-detail.html?productCode=u00000000',P='https://www.uniqlo.cn/hmall/test/u00000000';
+const uq=(code,col)=>({url:U+code,img:P+code+'/sku/561/'+col+'.jpg',code:'u00000000'+code});
+const DAY='12 月 29 日',GROUP=[['a','先买这几件','冬天就能穿，互相都能搭'],['b','有余钱再买','有了更好，没有也行'],['c','开春再买','三四月穿的']];
+const ITEMS=[
+ {id:'puff',g:'a',n:'轻量蓬松羽绒茄克',no:'486177',c:'深蓝色',k:'top',price:399,old:599,why:'长度到胯骨，不盖腿。冬天的主外套。',...uq(78609,'COL68'),t:['d_puff'],cc:['navy']},
+ {id:'cable',g:'a',n:'粗针纽花圆领针织衫',no:'487943',c:'藏青色',k:'top',price:149,old:249,why:'粗针有厚度，上身显壮。',...uq(75837,'COL69'),t:['k_cable','k_inner','k_tuck'],cc:['navy']},
+ {id:'waffle',g:'a',n:'华夫格亨利领长袖 T 恤',no:'479784',c:'乳白色',k:'top',price:129,why:'有纹路的厚长袖，单穿、打底都行。',tip:'同名的还有 482766 那款，L 码卖完了，别点错。',...uq(63172,'COL91'),t:['base','t_tuck','t_full'],cc:['white','cream']},
+ {id:'shirt',g:'a',n:'牛津纺宽松衬衫',no:'488796',c:'白色',k:'loose',price:149,old:199,why:'敞开穿在 T 恤外面，肩膀就撑出来了。',...uq(74598,'COL00'),t:['s_open'],cc:['white']},
+ {id:'jeans',g:'a',n:'直筒牛仔裤',no:'488684',c:'藏青色',k:'jean',price:299,why:'深色直筒，什么上衣都能配。内长 78.5 厘米，多半要改短。',tip:'同一页有两款：490537 是素的，488684 后袋里有联名标。',...uq(74696,'COL69'),p:['p_straight'],cc:['indigo','navy']},
+ {id:'warm',g:'a',n:'保暖休闲长裤，加绒',no:'487261',c:'黑色',k:'pant',price:349,why:'里面是摇粒绒，最冷的时候穿。裤脚比直筒稍微收一点。',...uq(75638,'COL09'),p:['p_straight','p_boot'],cc:['black','coal']},
+ {id:'tee',g:'a',n:'SUPIMA COTTON 圆领 T 恤',no:'489931',c:'白色',k:'top',price:99,why:'打底用，毛衣领口露一圈白就靠它。',...uq(78356,'COL00'),inn:1,cc:['white']},
+ {id:'rib',g:'b',n:'罗纹圆领针织衫',no:'481722',c:'灰色',k:'top',price:249,why:'第二件毛衣，和藏青那件换着穿。',tip:'灰色有好几个编号，490455 和 486060 的码最全。',...uq(68356,'COL03'),t:['k_cable'],inn:1,cc:['gray','lgray']},
+ {id:'oxford',g:'b',n:'牛津纺衬衫，常规款',no:'482445',c:'湖蓝色',k:'top',price:199,why:'浅蓝衬脸色。深色裤子配它，深浅刚好拉开。',tip:'选编号 486575 或 489496 的湖蓝色，码全。',...uq(67399,'COL64'),t:['s_open'],cc:['sky']},
+ {id:'coat',g:'b',n:'羊毛混纺大衣',no:'487328',c:'青灰色',k:'top',price:399,old:699,why:'到膝盖附近，敞开穿。要正式一点的时候用。',tip:'库存不多，这天 M 只剩 1 件，L 剩 8 件。',...uq(75654,'COL07'),t:['c_coat'],cc:['coal','gray']},
+ {id:'belt',g:'b',n:'皮带',no:'489493',c:'深褐色或黑色',k:'belt',price:199,why:'上衣塞进裤子时才用得上。跟鞋买一个颜色。',...uq(76242,'COL98'),belt:1,cc:['brown','black']},
+ {id:'stan',g:'b',n:'阿迪达斯 STAN SMITH',no:'M20324',c:'白绿',price:799,why:'已经有白板鞋就不用买。官网写着偏大，建议小半码。',url:'https://www.adidas.com.cn/pdp?articleId=M20324',shop:'阿迪达斯官网',sn:1,cc:['white']},
+ {id:'derby',g:'b',n:'黑色或深棕色皮鞋',c:'圆头、不带花纹',price:0,why:'一双就够。先去店里试，皮鞋每家的楦不一样。',url:'https://clarks.tmall.com/',shop:'Clarks 天猫店',look:1,db:1,cc:['black','brown']},
+ {id:'sock',g:'b',n:'男装袜子',no:'490821',c:'白、黑、深灰、藏青',price:27,why:'颜色跟裤子或鞋走，别穿带大图案的。',...uq(78290,'COL00'),one:'25～27 厘米',cc:[]},
+ {id:'har',g:'c',n:'哈灵顿茄克',no:'493059',c:'橄榄色或黑色',k:'top',price:449,why:'短外套，最显肩宽。春秋都能穿。',...uq(79356,'COL56'),t:['j_har'],cc:['olive','black']},
+ {id:'halfzip',g:'c',n:'宽松半拉链卫衣',no:'492225',c:'深灰色',k:'loose',price:249,why:'卫衣单穿也有分量。宽松款，小一号。',...uq(77196,'COL08'),t:['h_zip'],cc:['coal','gray']},
+ {id:'wide',g:'c',n:'宽松直筒牛仔裤',no:'492525',c:'天蓝色',k:'jean',price:299,why:'浅色宽腿裤，周末穿。上衣要收住。',...uq(77210,'COL63'),p:['p_wide'],cc:['pale','sky','mid']}];
+// 眼前这一身，对应清单里的哪几件。exact 表示颜色也对得上
+function match(l,R){const hit=(f,c)=>{const a=ITEMS.filter(f);return a.find(i=>i.cc.includes(c))||a[0]},o=[],add=(part,it,c)=>o.push({part,it:it||null,c,exact:!!it&&it.cc.includes(c)});
+  add('top',hit(i=>i.t&&i.t.includes(l.t),l.tc),l.tc);if(R.INN.includes(l.t))add('inn',hit(i=>i.inn,l.ic),l.ic);
+  add('bot',hit(i=>i.p&&i.p.includes(l.p==='p_boot'?'p_straight':l.p),l.pc),l.pc);add('shoe',ITEMS.find(i=>l.p==='p_boot'?i.db:i.sn),l.sc);if(l.t==='t_full')add('belt',ITEMS.find(i=>i.belt),l.bc);return o}
+Object.assign(g,{Shop:{ITEMS,GROUP,DAY,match}});
+})(typeof window==='undefined'?module.exports:window);
+</script>
+<script>
+const GEO={"base":{"out":{"f":"img/base_o.26a35f71.webp","b":[235,98,544,578]},"skin":{"f":"img/base_s.598e9bd6.webp","b":[229,0,554,812]},"geo":{"hem":654,"side":653,"neck":133,"wide":448}},"t_thin":{"out":{"f":"img/t_thin_o.ee3b17a4.webp","b":[239,108,534,565]},"skin":{"f":"img/t_thin_s.3f097592.webp","b":[228,0,555,813]},"geo":{"hem":652,"side":649,"neck":145,"wide":427}},"t_big":{"out":{"f":"img/t_big_o.4ae3da25.webp","b":[212,99,584,744]},"skin":{"f":"img/t_big_s.fedd1d95.webp","b":[228,0,556,812]},"geo":{"hem":842,"side":842,"neck":137,"wide":473}},"t_tuck":{"out":{"f":"img/t_tuck_o.c7ede787.webp","b":[235,98,545,579]},"skin":{"f":"img/t_tuck_s.1cfffdeb.webp","b":[229,0,554,813]},"geo":{"hem":598,"side":653,"neck":134,"wide":448}},"t_full":{"out":{"f":"img/t_full_o.796c832c.webp","b":[235,97,543,580]},"skin":{"f":"img/t_full_s.e04ffa5c.webp","b":[228,0,555,812]},"geo":{"hem":532,"side":521,"neck":133,"wide":443}},"k_cable":{"out":{"f":"img/k_cable_o.188862c4.webp","b":[230,93,553,585]},"skin":{"f":"img/k_cable_s.d57b62d2.webp","b":[229,0,554,813]},"geo":{"hem":654,"side":651,"neck":126,"wide":464}},"k_inner":{"out":{"f":"img/k_inner_o.8ba78bcc.webp","b":[229,97,555,584]},"inn":{"f":"img/k_inner_i.cd5d6b43.webp","b":[346,97,324,576]},"skin":{"f":"img/k_inner_s.f8d223d7.webp","b":[229,0,554,812]},"geo":{"hem":672,"side":643,"neck":127,"wide":466}},"k_tuck":{"out":{"f":"img/k_tuck_o.a0351695.webp","b":[229,92,553,591]},"skin":{"f":"img/k_tuck_s.f65b22ff.webp","b":[229,0,555,813]},"geo":{"hem":583,"side":651,"neck":125,"wide":462}},"s_open":{"out":{"f":"img/s_open_o.cd879978.webp","b":[233,78,547,618]},"inn":{"f":"img/s_open_i.492060c7.webp","b":[457,117,112,559]},"skin":{"f":"img/s_open_s.9001b677.webp","b":[228,0,555,813]},"geo":{"hem":675,"side":695,"neck":133,"wide":461}},"h_zip":{"out":{"f":"img/h_zip_o.5851edec.webp","b":[225,71,558,606]},"inn":{"f":"img/h_zip_i.927a01f7.webp","b":[466,120,97,76]},"skin":{"f":"img/h_zip_s.5029d313.webp","b":[229,0,554,813]},"geo":{"hem":653,"side":652,"neck":133,"wide":469}},"j_har":{"out":{"f":"img/j_har_o.c4d06def.webp","b":[229,67,552,612]},"inn":{"f":"img/j_har_i.bedce777.webp","b":[458,134,101,521]},"skin":{"f":"img/j_har_s.6d9a0e97.webp","b":[229,0,554,813]},"geo":{"hem":654,"side":647,"neck":116,"wide":473}},"d_puff":{"out":{"f":"img/d_puff_o.c7a22421.webp","b":[222,68,566,614]},"inn":{"f":"img/d_puff_i.c567ca77.webp","b":[455,123,107,535]},"skin":{"f":"img/d_puff_s.b617f540.webp","b":[229,0,554,812]},"geo":{"hem":657,"side":654,"neck":133,"wide":475}},"d_long":{"out":{"f":"img/d_long_o.541166e3.webp","b":[196,12,614,1179]},"skin":{"f":"img/d_long_s.6f9bdd41.webp","b":[226,0,557,813]},"geo":{"hem":1190,"side":1184,"neck":96,"wide":537}},"c_coat":{"back":{"f":"img/c_coat_b.b08c80dc.webp","b":[383,633,256,294]},"out":{"f":"img/c_coat_o.ccd68d29.webp","b":[232,81,549,840]},"inn":{"f":"img/c_coat_i.466db46b.webp","b":[452,111,121,525]},"skin":{"f":"img/c_coat_s.a38869af.webp","b":[229,0,554,812]},"geo":{"hem":635,"side":920,"neck":132,"wide":455}},"p_straight":{"pants":{"f":"img/p_straight_p.0126daf1.webp","b":[345,513,325,870]},"belt":{"f":"img/p_straight_y.69816f6e.webp","b":[367,518,284,55]},"shoe":{"f":"img/p_straight_m.f2e85a61.webp","b":[341,1369,327,105]},"geo":{"waist":530,"cuff":1382,"floor":1473}},"p_long":{"pants":{"f":"img/p_long_p.b165fe0d.webp","b":[307,521,387,922]},"belt":{"f":"img/p_long_y.c05cd624.webp","b":[370,528,275,50]},"shoe":{"f":"img/p_long_m.4c1fa943.webp","b":[337,1392,331,82]},"geo":{"waist":537,"cuff":1441,"floor":1473}},"p_skinny":{"pants":{"f":"img/p_skinny_p.12bfe68d.webp","b":[347,530,318,833]},"belt":{"f":"img/p_skinny_y.65fd3dfd.webp","b":[371,537,271,50]},"shoe":{"f":"img/p_skinny_m.7b07d918.webp","b":[341,1341,326,133]},"geo":{"waist":544,"cuff":1361,"floor":1473}},"p_wide":{"pants":{"f":"img/p_wide_p.fc70c472.webp","b":[292,503,420,958]},"belt":{"f":"img/p_wide_y.c2341906.webp","b":[365,508,282,53]},"shoe":{"f":"img/p_wide_m.30a0980e.webp","b":[338,1431,331,43]},"geo":{"waist":518,"cuff":1460,"floor":1473}},"p_boot":{"pants":{"f":"img/p_boot_p.652aaa0e.webp","b":[344,504,326,881]},"belt":{"f":"img/p_boot_y.b810ba16.webp","b":[368,509,280,53]},"shoe":{"f":"img/p_boot_m.dce9e211.webp","b":[338,1368,334,106]},"geo":{"waist":522,"cuff":1383,"floor":1473}}},TH={"l_size":"img/_l_size.d818502f.webp","l_thick":"img/_l_thick.3af93edc.webp","l_pants":"img/_l_pants.023b2fe9.webp","l_ratio":"img/_l_ratio.acd74313.webp","l_coat":"img/_l_coat.973eac2c.webp","l_face":"img/_l_face.b9bc4c26.webp","l_tone":"img/_l_tone.6f89228c.webp","l_blue":"img/_l_blue.5d5ba59a.webp","l_layer":"img/_l_layer.8d2fd8ec.webp","l_shoes":"img/_l_shoes.58da37e4.webp","l_buy":"img/_l_buy.d64225c0.webp","l_exam":"img/_l_exam.40e7f2e8.webp","s_w1":"img/_s_w1.82587b7a.webp","s_w2":"img/_s_w2.87bdc1d1.webp","s_wk":"img/_s_wk.96b1f57b.webp","s_dt":"img/_s_dt.48466b96.webp","s_fm":"img/_s_fm.9b07f937.webp","s_sp":"img/_s_sp.e6273e18.webp","s_hz":"img/_s_hz.8f7a68be.webp","t_base":"img/_t_base.64c16f91.webp","t_t_thin":"img/_t_t_thin.eb453946.webp","t_t_big":"img/_t_t_big.3c961af2.webp","t_t_tuck":"img/_t_t_tuck.5cf19c6b.webp","t_t_full":"img/_t_t_full.07f1ca7b.webp","t_k_cable":"img/_t_k_cable.843452fe.webp","t_k_inner":"img/_t_k_inner.3034c625.webp","t_k_tuck":"img/_t_k_tuck.b7eb60ae.webp","t_s_open":"img/_t_s_open.3932db86.webp","t_h_zip":"img/_t_h_zip.b10a71ad.webp","t_j_har":"img/_t_j_har.0484a11d.webp","t_d_puff":"img/_t_d_puff.d1d53e2d.webp","t_d_long":"img/_t_d_long.05882d07.webp","t_c_coat":"img/_t_c_coat.52034e5d.webp","p_p_straight":"img/_p_p_straight.e990c236.webp","p_p_wide":"img/_p_p_wide.71ad422c.webp","p_p_skinny":"img/_p_p_skinny.96ae8bff.webp","p_p_long":"img/_p_p_long.24cac938.webp","x_stan":"img/_x_stan.78e188cd.webp","x_derby":"img/_x_derby.f8ea1833.webp"};Doll.init(GEO);
+const $=s=>document.querySelector(s),{LESSONS,PART,PRESET,B}=Course,{COL}=Doll,{ITEMS,GROUP,DAY,match}=Shop,{TOP,BOT,INN,OPEN}=Rule;
+const KEY='wear-class',store={done:{},did:{},own:{},me:{},fav:[],look:{...PRESET[0].l},...JSON.parse(localStorage.getItem(KEY)||'{}')},save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const el=(t,a={},h='')=>{const e=document.createElement(t);for(const k in a)k==='on'?e.addEventListener('click',a[k]):e.setAttribute(k,a[k]);e.innerHTML=h;return e};
+const I=(d,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,IC={back:I('<path d="M15 5l-7 7 7 7"/>'),say:I('<path d="M4 10v4h4l5 4V6L8 10H4zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>'),heart:I('<path d="M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0 1 12 7.400 4.200 4.200 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/>'),ok:I('<path d="M5 12.500l4.500 4.500L19 7.500"/>'),no:I('<path d="M6 6l12 12M18 6L6 18"/>'),drag:I('<path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/>')};
+const ctxOf=l=>{const c=Rule.judge(l,COL,Doll.geo);return{checks:c,by:Object.fromEntries(c.map(x=>[x.k,x])),ratio:Rule.ratio(l,Doll.geo),inn:INN.includes(l.t),gap:Rule.dL(COL[l.ic][1],COL[l.tc][1])}};
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,dpr=Math.min(3,devicePixelRatio||1),ease=t=>1-(1-t)**3;
+
+/* ---------- 台子 ---------- */
+// 看哪一段：中心 x、上边 y、高度
+const VIEW={full:[512,0,1530],up:[512,0,720],neck:[512,40,440],body:[512,70,640],hand:[330,520,330],legs:[512,640,870],feet:[512,1078,412]};
+const stage=(()=>{const root=el('div',{class:'stage'}),cv=el('canvas'),cx=cv.getContext('2d'),sv=document.createElementNS('http://www.w3.org/2000/svg','svg'),sl=el('div',{class:'side l'}),sr=el('div',{class:'side r'}),grip=el('div',{class:'grip',role:'slider','aria-label':'左右对比',tabindex:0},`<span>${IC.drag}</span>`),wait=el('div',{class:'wait',hidden:''});root.append(cv,sv,sl,sr,grip,wait);
+ const A=document.createElement('canvas'),Z=document.createElement('canvas');let W=0,H=0,now=null,old=null,fade=1,vb=null,vf=null,vt=null,vp=1,split=.5,sp=null,hem=0,hf=0,ht=0,seq=0,raf=0,last=0;
+ const box=v=>{const a=W/H;return[v[0]-v[2]*a/2,v[1],v[2]*a,v[2]]},mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
+ const layer=(c,look)=>{if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);Doll.paint(x,look,box(vb));return c};
+ const put=(look,al,clip)=>{cx.save();if(clip){cx.beginPath();cx.rect(...clip);cx.clip()}if(al>=1)Doll.paint(cx,look,box(vb));else{cx.globalAlpha=al;cx.globalCompositeOperation='lighter';cx.drawImage(layer(A,look),0,0)}cx.restore()};
+ function frame(t){raf=0;const dt=Math.min(40,t-(last||t));last=t;if(!now||!W)return;let go=false;
+  if(fade<1){fade=Math.min(1,fade+dt/(reduce?1:280));go=true}if(vp<1){vp=Math.min(1,vp+dt/(reduce?1:560));vb=mix(vf,vt,ease(vp));go=true}if(sp){sp.t=Math.min(1,sp.t+dt/(reduce?1:1100));split=1.02-.52*ease(sp.t);if(sp.t>=1)sp=null;go=true}
+  if(ht!==hem){const d=ht-hem;hem=Math.abs(d)<.6||reduce?ht:hem+d*Math.min(1,dt/110);go=true}
+  cx.clearRect(0,0,cv.width,cv.height);const w=cv.width,h=cv.height;
+  if(now.vs){const s=split*w;put(now.vs[0],1,[0,0,s,h]);put(now.vs[1],1,[s,0,w-s,h])}else{if(fade<1&&old)put(old,1-fade);put(now.look,fade<1&&old?fade:1)}
+  grip.style.left=split*100+'%';sl.style.opacity=split>.2?1:0;sr.style.opacity=split<.8?1:0;overlay();if(go)raf=requestAnimationFrame(frame);else last=0}
+ const tick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+ function overlay(){const b=box(vb),k=W/b[2],X=x=>(x-b[0])*k,Y=y=>(y-b[1])*k;let s='',lead='',tags='';
+  if(now.tape){const x=W-38,y0=Y(133),y1=Y(1473),n=(y1-y0)/10,hy=Y(hem),up=(hem-133)/1340*10,f=v=>v.toFixed(1);s+=`<rect x="${x}" y="${y0}" width="24" height="${y1-y0}" rx="3" fill="#ffcf2b"/>`;for(let i=1;i<50;i++)s+=`<path d="M${x} ${y0+n*i/5}h${i%5?6:13}" stroke="#141d2b" stroke-opacity="${i%5?.5:.85}"/>`;
+   s+=`<path d="M${W/2+34*k} ${hy}H${x}" stroke="#141d2b" stroke-width="1.500" stroke-dasharray="4 4"/><rect x="${x-3}" y="${hy-2}" width="30" height="4" rx="2" fill="#141d2b"/>`;for(const[v,y,t]of[[up,(y0+hy)/2,'上'],[10-up,(hy+y1)/2,'下']])s+=`<text x="${x-9}" y="${y-8}" text-anchor="end" font-size="13" fill="#5c6878">${t}</text><text class="n" x="${x-8}" y="${y+16}" text-anchor="end" font-size="25" fill="#141d2b">${f(v)}</text>`}
+  if(now.mark&&vp>=1)for(const m of now.mark){const x=X(m.x),y=Y(m.y),line=(d,w=2)=>`<path d="${d}" stroke="#141d2b" stroke-width="${w}" fill="none"/>`,tag=(cx,cy,t)=>{const w=t.length*15+20;cx=Math.max(w/2+8,Math.min(W-w/2-8,cx));return`<rect x="${cx-w/2}" y="${cy-15}" width="${w}" height="30" rx="15" fill="#141d2b"/><text x="${cx}" y="${cy+5.200}" text-anchor="middle" font-size="15" fill="#fff">${t}</text>`};let end=[x,y];
+   if(m.x2){const q=X(m.x2);s+=line(`M${x} ${y}H${q}M${x} ${y-7}v14M${q} ${y-7}v14`);end=[(x+q)/2,y]}else if(m.y2){const q=Y(m.y2);s+=line(`M${x} ${y}V${q}M${x-7} ${y}h14M${x-7} ${q}h14`);end=[x,y+(q-y)*.72]}else s+=`<circle cx="${x}" cy="${y}" r="9" fill="#ffcf2b" stroke="#141d2b" stroke-width="2"/>`;
+   if(m.to){const a=X(m.to[0]),c=Y(m.to[1]);lead+=line(`M${end[0]} ${end[1]}L${a} ${c}`,1.500);if(m.t)tags+=tag(a,c,m.t)}else if(m.t)tags+=tag(end[0],end[1],m.t)}s=lead+s+tags;
+  sv.innerHTML=s}
+ const fit=()=>{const r=root.getBoundingClientRect();if(!r.width||r.width===W&&r.height===H)return;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);if(now){if(!now.vs)old=null;tick()}};
+ new ResizeObserver(fit).observe(root);
+ // o：look 或 vs，view，mark，tape，keep=true 表示不重放左右对比的开场
+ async function set(o){const me=++seq,ls=o.vs?o.vs.slice(0,2):[o.look],tm=setTimeout(()=>{if(me===seq){wait.textContent='正在取衣服';wait.hidden=false}},300);
+  try{await Promise.all(ls.map(Doll.ready))}catch(e){clearTimeout(tm);if(me===seq){wait.hidden=false;wait.textContent='衣服没取到，点这里再试';root.onclick=()=>{root.onclick=null;set(o)}}return}
+  clearTimeout(tm);if(me!==seq)return;wait.hidden=true;fit();const p=now;now=o;old=p&&!p.vs&&!o.vs&&JSON.stringify(p.look)!==JSON.stringify(o.look)?p.look:null;fade=old?0:1;
+  const v=VIEW[o.view||'full'];if(!vb||!p){vb=v;vp=1}else if(v.join()!==(vt||vb).join()){vf=vb;vp=0}vt=v;if(vp>=1)vb=v;
+  const L=o.look||o.vs[1];ht=Doll.geo(L.t).hem;if(!p||!p.tape)hem=ht;
+  const vs=!!o.vs;grip.hidden=sl.hidden=sr.hidden=!vs;if(vs){sl.textContent=o.vs[2];sr.textContent=o.vs[3];split=1.02;sp={t:reduce?1:-.25};if(reduce)split=.5}
+  cv.setAttribute('role','img');cv.setAttribute('aria-label',vs?`左边${o.vs[2]}，右边${o.vs[3]}`:say(L));tick()}
+ const say=l=>`${COL[l.tc][0]}${TOP[l.t]}${INN.includes(l.t)?'，里面'+COL[l.ic][0]:''}，${COL[l.pc][0]}${BOT[l.p]}，${COL[l.sc][0]}鞋`;
+ const mv=e=>{const r=root.getBoundingClientRect();sp=null;split=Math.max(.04,Math.min(.96,(e.clientX-r.left)/r.width));tick()};grip.addEventListener('pointerdown',e=>{grip.setPointerCapture(e.pointerId);mv(e)});grip.addEventListener('pointermove',e=>e.buttons&&mv(e));grip.addEventListener('keydown',e=>{const d={ArrowLeft:-.06,ArrowRight:.06}[e.key];if(d){sp=null;split=Math.max(.04,Math.min(.96,split+d));tick()}});
+ return{root,set,say,busy:()=>!!raf,clear(){now=null;seq++}}})();
+
+/* ---------- 上课 ---------- */
+const NAME={t:'上衣',tc:'上衣颜色',ic:'里面颜色',p:'裤子',pc:'裤子颜色',sc:'鞋的颜色',bc:'皮带颜色'};
+let cur=null;
+const head=(l,r)=>{stage.root.querySelectorAll('.over,.buy').forEach(x=>x.remove());stage.root.append(...[l,r].filter(Boolean))};
+const cardsOf=l=>[...l.steps.map(x=>({k:'step',...x})),...(l.try||[]).map(x=>({k:'try',...x})),...(l.pick||[]).map(x=>({k:'pick',...x})),...(l.ab||[]).map(x=>({k:'ab',...x})),{k:'end'}];
+function openLesson(id){const les=LESSONS.find(l=>l.id===id);if(!les)return location.replace('#');$('#slot1').append(stage.root);stage.clear();
+ const b=el('button',{class:'rnd','aria-label':'返回课程列表',on:()=>location.hash=''},IC.back),w=el('div',{class:'over l ttl'});w.append(b,el('span',{},les.name));head();$('#lesson>.ttl')?.remove();$('#lesson').append(w);cur={les,cards:cardsOf(les),at:0,hit:0};card(0)}
+const tellRes=(t,ok)=>{const r=el('div',{class:'res'+(ok?'':' no')},t);$('#res').append(r);r.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})};
+const chips=(k,opts,s,on,inl)=>{const isC=k.length===2,r=el('div',{class:'row'+(inl&&isC?' in':'')},isC?`<span>${inl?NAME[k].replace('颜色','').replace('的',''):NAME[k]}${inl?'':'　'}<b>${COL[s[k]][0]}</b></span>`:inl?'':`<span>${NAME[k]}</span>`),g=el('div',{class:'scr'});for(const v of opts)g.append(isC?el('button',{class:'dot','aria-label':COL[v][0],style:'--c:'+COL[v][1],'aria-pressed':v===s[k],on:()=>on(k,v)}):el('button',{class:'chip','aria-pressed':v===s[k],on:()=>on(k,v)},(k==='t'?TOP:BOT)[v]));r.append(g);return r};
+// 只重画选中状态，不让横向滚动的位置跳回去
+const redraw=(box,build)=>{const x=[...box.querySelectorAll('.scr')].map(e=>e.scrollLeft);box.replaceChildren(...build());[...box.querySelectorAll('.scr')].forEach((e,i)=>e.scrollLeft=x[i]||0)};
+const checks=c=>c.map(x=>`<span class="${x.ok?'':'no'}">${x.ok?IC.ok:IC.no}${x.t}</span>`).join('');
+function show(extra={}){const c=cur.cards[cur.at],l=cur.les;return stage.set({look:cur.s,view:c.view||l.view,mark:c.mark,tape:l.tape,...extra})}
+function card(n){clearTimeout(cur.timer);hush();const l=cur.les,c=cur.cards[n],say=$('#say'),ctl=$('#ctl');cur.at=n;cur.passed=c.k==='step'||c.k==='end';cur.s={...l.base,...(c.s||{})};say.innerHTML='';ctl.innerHTML='';$('#lesson').classList.toggle('busy',c.k==='pick'||c.k==='end'||c.k==='try'&&Object.keys(c.show).length>1);$('#res').innerHTML='';
+ $('#meter i').style.width=(n+1)/cur.cards.length*100+'%';$('#pos').textContent=`${n+1} / ${cur.cards.length}`;$('#prev').disabled=!n;$('#ab').hidden=c.k!=='ab';stage.root.hidden=c.k==='ab';
+ if(c.k==='step'){say.innerHTML=`<h2>${c.h}</h2><p>${c.p}</p>`;if(c.vs)show({look:null,vs:[{...cur.s,...c.vs[0]},{...cur.s,...c.vs[1]},c.vs[2],c.vs[3]]});else{show();if(c.go)play(c.go)}}
+ if(c.k==='try'){say.innerHTML=`<h2>${c.q}</h2>`;const on=(k,v)=>{cur.s={...cur.s,[k]:v};draw();show();const x=ctxOf(cur.s);if(!cur.passed&&c.ok(cur.s,x)){cur.passed=1;tellRes(c.yes,1);read(c.yes);nextBtn()}},draw=()=>redraw(ctl,()=>{const x=ctxOf(cur.s),o=Object.keys(c.show).filter(k=>k!=='ic'||x.inn).map(k=>chips(k,c.show[k],cur.s,on,1));if(Object.keys(c.show).some(k=>k.length===2&&k!=='bc'))o.push(el('div',{class:'chk'},checks(x.checks.filter(y=>['skin','tone','few'].includes(y.k)))));return o});draw();show()}
+ if(c.k==='pick'){show({mark:null});say.innerHTML=`<h2>${c.q}</h2>`;const o=el('div',{class:'opts'});c.a.forEach((t,i)=>o.append(el('button',{on:e=>{if(cur.passed)return;cur.passed=1;o.children[c.r].className='r';if(i!==c.r)e.currentTarget.className='w';tellRes((i===c.r?'对。':'不是。')+c.why,i===c.r);read(c.why);nextBtn()}},t)));say.append(o)}
+ if(c.k==='ab')pair(c);
+ if(c.k==='end'){const p=PART[l.part],i=LESSONS.indexOf(l),nx=LESSONS[i+1],last=!nx||nx.part!==l.part,N=(l.ab||[]).length;store.done[l.id]=1;save();if(l.steps.length)cur.s={...l.thumb};else cur.s={...l.thumb};show({view:'full',mark:null});
+  say.innerHTML=N?`<h2>八道题，对了 ${cur.hit} 道</h2><p>${cur.hit>=7?'眼光够用了。去试衣间搭自己的。':'错的那几道，回到对应的课再看一眼对比。'}</p>`:`<h2>这一课学完了</h2>`;if(last)say.append(el('p',{},`去做一件事：${p.todo}。`));
+  if(l.items){const u=el('div',{class:'uses'},'<h3>这一课用到的</h3>');l.items.forEach(id=>u.append(mini(ITEMS.find(x=>x.id===id))));say.append(u)}}
+ readCard();nextBtn();scrollTo(0,0)}
+function play(go){let n=0;const step=()=>{if(!cur||n>=go.length)return;cur.s={...cur.s,...go[n++]};show();cur.timer=setTimeout(step,1500)};cur.timer=setTimeout(step,1300)}
+async function pair(c){const box=$('#ab');box.innerHTML='';$('#say').innerHTML=`<h2>${c.q}</h2>`;const me=cur;
+ [c.a,c.b].forEach((x,i)=>{const lk={...B,...x},b=el('button',{'aria-label':(i?'右边':'左边')+'：'+stage.say(lk),on:()=>{if(cur.passed)return;cur.passed=1;const ok=i===c.r;cur.hit+=ok;box.children[c.r].className='r';box.children[1-c.r].className='dim'+(ok?'':' w');box.children[c.r].lastChild.textContent='这身更好';if(!ok)box.children[i].lastChild.textContent='你选的';tellRes((ok?'对。':'不是。')+c.why,ok);read(c.why);nextBtn()}},'<canvas></canvas><span>选这身</span>');box.append(b);
+  Doll.ready(lk).then(()=>{if(cur!==me||!b.isConnected)return;const v=b.firstChild,r=b.getBoundingClientRect(),q=VIEW[c.view||'full'],h=Math.max(q[2],700*r.height/r.width);v.width=r.width*dpr;v.height=r.height*dpr;Doll.paint(v.getContext('2d'),lk,[q[0]-h*r.width/r.height/2,q[1],h*r.width/r.height,h])}).catch(()=>b.lastChild.textContent='没取到图')})}
+const nextLes=()=>LESSONS[LESSONS.indexOf(cur.les)+1];
+function nextBtn(){const b=$('#next'),nx=cur.cards[cur.at+1];b.textContent=!nx?(nextLes()?'下一课':'去试衣间'):!cur.passed?'跳过':nx.k==='end'?'完成':nx.k==='step'?'下一步':cur.cards[cur.at].k==='step'?'动手试试':'下一题';b.className=cur.passed?'':'wait'}
+$('#next').onclick=()=>{if(cur.at<cur.cards.length-1)return card(cur.at+1);const n=nextLes();location.hash=n?'l/'+n.id:'room'};$('#prev').onclick=()=>cur.at&&card(cur.at-1);
+// 朗读：用手机自带的声音
+const synth=window.speechSynthesis;let talk=0;const hush=()=>synth&&synth.cancel();
+function read(t){if(!talk||!synth)return;hush();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';const v=synth.getVoices().filter(v=>/zh.CN/.test(v.lang));if(v.length)u.voice=v.find(x=>/premium|enhanced|优化|高音质/i.test(x.name+x.voiceURI))||v[0];synth.speak(u)}
+$('#voice').innerHTML=IC.say;if(!synth)$('#voice').hidden=true;$('#voice').onclick=e=>{talk=!talk;e.currentTarget.setAttribute('aria-pressed',!!talk);talk?readCard():hush()};
+const readCard=()=>{const s=$('#say');read([...s.querySelectorAll('h2,p,.res')].map(x=>x.textContent).join('。'))};
+
+/* ---------- 首页 ---------- */
+function home(){const h=$('#home'),nx=LESSONS.find(l=>!store.done[l.id])||LESSONS[0],n=LESSONS.filter(l=>store.done[l.id]).length;
+ h.innerHTML=`<h1>穿搭课</h1><p class="sub">动手换一换，看一身衣服怎么变好看</p><div class="prog"><div class="tape"><i style="width:${n/LESSONS.length*100}%"></i></div><b>${n} / ${LESSONS.length}</b></div>`;
+ const c=el('button',{id:'hero',on:()=>location.hash='l/'+nx.id},`<canvas></canvas><div><small>${n===LESSONS.length?'再看一遍':n?'接着学':'第一课'}</small><b>${nx.name}</b><i>开始</i></div>`);h.append(c);const v=c.firstChild;Doll.ready(nx.thumb).then(()=>{const r=v.getBoundingClientRect();if(!r.width)return;v.width=r.width*dpr;v.height=r.height*dpr;const H=860;Doll.paint(v.getContext('2d'),nx.thumb,[512-H*r.width/r.height/2,0,H*r.width/r.height,H])}).catch(()=>{});
+ PART.forEach((p,i)=>{const b=el('section',{class:'part'},`<h2>${p.n}</h2>`);LESSONS.filter(l=>l.part===i).forEach(l=>b.append(el('button',{class:'les'+(store.done[l.id]?' done':''),on:()=>location.hash='l/'+l.id},`<img src="${TH['l_'+l.id]}" alt="" loading="lazy"><div><b>${l.name}</b><span class="sub">${l.sub}</span></div><span class="tick" aria-label="${store.done[l.id]?'学过了':'还没学'}">${IC.ok}</span>`)));
+  b.append(el('button',{class:'do'+(store.did[i]?' done':''),'aria-pressed':!!store.did[i],on:e=>{store.did[i]?delete store.did[i]:store.did[i]=1;save();e.currentTarget.classList.toggle('done');e.currentTarget.setAttribute('aria-pressed',!!store.did[i])}},`<div>${p.todo}<small>做到这样就行：${p.pass}</small></div><span class="tick">${IC.ok}</span>`));h.append(b)});
+ h.append(el('p',{class:'foot',id:'off'},offline),el('p',{class:'foot',style:'margin-top:8px'},'图里的人和衣服是 AI 画的，用来看款式和颜色。真实的衣服看清单里的官网图。'))}
+
+/* ---------- 试衣间 ---------- */
+let tab='set';const TABS=[['set','搭好的'],['top','上衣'],['bot','裤子'],['shoe','鞋']],PAL={tc:['white','cream','lgray','gray','coal','black','navy','sky','olive','khaki','camel','brown','wine','orange'],ic:['white','lgray','gray','black','navy','sky','yellow'],pc:['indigo','mid','pale','black','coal','navy','khaki','cream','olive','brown'],sc:['white','black','brown','gray'],bc:['black','brown']};
+const same=(a,b)=>['t','tc','p','pc','sc',...(INN.includes(a.t)?['ic']:[]),...(a.t==='t_full'?['bc']:[])].every(k=>a[k]===b[k]);
+function room(fresh){const l=store.look,x=ctxOf(l),bad=x.checks.filter(c=>!c.ok);if(fresh){$('#slot2').append(stage.root);stage.clear();stage.root.hidden=false}
+ const fav=store.fav.some(f=>same(f,l)),hb=el('button',{class:'rnd over r','aria-label':fav?'取消收藏':'收藏这身','aria-pressed':fav,on:()=>{if(fav)store.fav=store.fav.filter(f=>!same(f,l));else store.fav.unshift({...l});save();if(!fav)tab='set';room()}},IC.heart);
+ head(el('div',{class:'over l'},'试衣间'),hb);stage.root.append(el('button',{class:'buy',on:sheet},'这身怎么买'));
+ stage.set({look:{...l},view:'full'});$('#rchk').innerHTML=`<p class="${bad.length?'no':''}">${bad.length?bad[0].tip:'这身可以，直接穿'}</p>`+checks(x.checks);
+ $('.tabs').replaceChildren(...TABS.map(([k,n])=>el('button',{role:'tab','aria-selected':k===tab,on:()=>{tab=k;$('#rctl').innerHTML='';room();document.querySelectorAll('#rctl [aria-pressed=true]').forEach(e=>{const s=e.closest('.scr');s.scrollLeft=e.offsetLeft-s.offsetLeft-s.clientWidth/2+e.offsetWidth/2})}},n)));
+ const wear=p=>{Object.assign(store.look,p);save();room()},on=(k,v)=>wear({[k]:v}),pcs=(a)=>{const s=el('div',{class:'scr pcs'});s.append(...a);return s},pc=(img,n,sel,go)=>el('button',{class:'pc','aria-pressed':sel,on:go},`<img src="${TH[img]}" alt="">${n}`),boot=l.p==='p_boot';
+ redraw($('#rctl'),()=>{
+  if(tab==='set'){const o=[pcs(PRESET.map(p=>pc('s_'+p.id,p.n,same(p.l,l),()=>wear(p.l))))];if(store.fav.length){const r=el('div',{class:'row'},'<span>收藏的</span>');r.append(pcs(store.fav.map((f,i)=>{const w=el('div',{class:'pc','aria-pressed':same(f,l)},`<button aria-label="穿上收藏的第 ${i+1} 身"><canvas width="258" height="312"></canvas></button>`);w.firstChild.onclick=()=>wear(f);w.append(el('button',{class:'x','aria-label':'删掉这身',on:()=>{store.fav.splice(i,1);save();room()}},IC.no));Doll.ready(f).then(()=>{const H=1530,q=H*258/312;Doll.paint(w.querySelector('canvas').getContext('2d'),f,[512-q/2,0,q,H])}).catch(()=>{});return w})));o.push(r)}else o.push(el('p',{class:'sub'},'搭到喜欢的，点右上角的心留下来。'));return o}
+  if(tab==='top'){const o=[pcs(Object.keys(TOP).map(k=>pc('t_'+k,TOP[k],k===l.t,()=>wear({t:k})))),chips('tc',PAL.tc,l,on)];if(INN.includes(l.t))o.push(chips('ic',PAL.ic,l,on));if(l.t==='t_full')o.push(chips('bc',PAL.bc,l,on));return o}
+  if(tab==='bot')return[pcs(['p_straight','p_wide','p_skinny','p_long'].map(k=>pc('p_'+k,BOT[k],k===(boot?'p_straight':l.p),()=>wear({p:k==='p_straight'&&boot?'p_boot':k})))),chips('pc',PAL.pc,l,on)];
+  return[pcs([pc('x_stan','板鞋',!boot,()=>wear({p:boot?'p_straight':l.p})),pc('x_derby','皮鞋',boot,()=>wear({p:'p_boot',sc:l.sc==='white'?'black':l.sc}))]),chips('sc',PAL.sc,l,on),...(boot||l.p==='p_straight'?[]:[el('p',{class:'sub'},'皮鞋配的是直筒裤，选了会一起换过来。')])]})}
+// 这身怎么买
+function sheet(){const d=$('#sheet'),l=store.look,P={top:'上衣',inn:'里面',bot:'裤子',shoe:'鞋',belt:'皮带'};d.innerHTML='<header><h2 tabindex="-1" autofocus style="outline:0">这身怎么买</h2></header>';d.firstChild.append(el('button',{class:'rnd','aria-label':'关上',on:()=>d.close()},IC.no));
+ const seen=new Set();for(const m of match(l,Rule)){const what=m.part==='top'?TOP[l.t]:m.part==='bot'?BOT[l.p==='p_boot'?'p_straight':l.p]:P[m.part];if(!m.it){d.append(el('div',{class:'mini'},`<span></span><div><b>${what}</b><span class="sub">${l.t==='d_long'&&m.part==='top'?'清单里没放长款，先有一件短的再说':'这个款式不建议买'}</span></div><span></span>`));continue}if(seen.has(m.it.id))continue;seen.add(m.it.id);d.append(mini(m.it,m.exact?'':`图里是${COL[m.c][0]}，清单推荐${m.it.c}`))}
+ d.onclick=e=>{if(e.target===d)d.close()};d.showModal()}
+
+/* ---------- 清单 ---------- */
+let live={},liveAt=0;const price=i=>live[i.id]||{price:i.price,old:i.old},yuan=n=>'¥'+n.toLocaleString('zh-CN'),pr=i=>{const p=price(i);return p.price?`${yuan(p.price)}${p.old>p.price?`<s>${yuan(p.old)}</s>`:''}`:'<span style="font:600 16px/1.6 system-ui">去店里试</span>'};
+const TIMG={stan:'x_stan',derby:'x_derby',puff:'t_d_puff',cable:'t_k_cable',waffle:'t_base',shirt:'t_s_open',jeans:'p_p_straight',warm:'p_p_straight',tee:'t_base',rib:'t_k_cable',oxford:'t_s_open',coat:'t_c_coat',har:'t_j_har',halfzip:'t_h_zip',wide:'p_p_wide'};
+const photo=i=>{const w=el('span',{class:'ph'}),f=TH[TIMG[i.id]];if(i.img||f){const m=el('img',{alt:i.n+' '+i.c,loading:'lazy',referrerpolicy:'no-referrer'});m.onerror=()=>{m.onerror=null;f?m.src=f:m.remove()};m.src=i.img||f;w.append(m)}return w};
+const sizeOf=i=>i.one||(i.k?Rule.size(i.k,store.me):''),link=(i,t)=>el('a',{class:'go',href:i.url,target:'_blank',rel:'noopener noreferrer'},t);
+function mini(i,note){const d=el('div',{class:'mini'}),z=sizeOf(i);d.append(photo(i),el('div',{},`<b>${i.n}</b><span class="sub">${note||i.c+(z?`，${z}`:'')}<br>${price(i).price?yuan(price(i).price):'去店里试'}${store.own[i.id]?'，已经有了':''}</span>`),link(i,'去看'));return d}
+function item(i){const own=!!store.own[i.id],d=el('article',{class:'it'+(own?' has':''),id:'i_'+i.id}),z=sizeOf(i);
+ d.append(photo(i),el('div',{},`<h3>${i.n}</h3><div class="m">${i.no?i.no+'，':''}${i.c}${i.k?`，<b class="sz" data-k="${i.k}">${z||'尺码先填上面'}</b>`:z?`，<b>${z}</b>`:''}</div><div class="pr" data-p="${i.id}">${pr(i)}</div><p>${i.why}</p>${i.tip?`<p class="sub">${i.tip}</p>`:''}`));
+ const a=el('div',{class:'act'});a.append(link(i,i.shop?'去'+(/^[A-Z]/.test(i.shop)?' ':'')+i.shop:'去优衣库'),el('button',{class:'own','aria-pressed':own,on:()=>{own?delete store.own[i.id]:store.own[i.id]=1;save();shop()}},own?'有了':'我有了'));d.append(a);return d}
+const sum=g=>ITEMS.filter(i=>i.g===g&&!store.own[i.id]).reduce((a,i)=>a+(price(i).price||0),0);
+function sizes(){document.querySelectorAll('.sz').forEach(b=>b.textContent=Rule.size(b.dataset.k,store.me)||'尺码先填上面');const m=store.me,v=k=>(Rule.size(k,m)||'—').replace(/（.*/,'');$('#me dl').innerHTML=[['top','上衣'],['loose','宽松款'],['jean','牛仔裤'],['pant','休闲裤']].map(([k,n])=>`<dt>${n}</dt><dd${v(k).length>3?' style="font-size:14px;line-height:1.9"':''}>${v(k)}</dd>`).join('')}
+function shop(){const h=$('#shop'),y=scrollY;h.innerHTML='<h1>清单</h1>';h.append(el('p',{class:'sub',id:'when'},whenTxt()));
+ const me=el('section',{id:'me'},'<h2>你的尺码</h2><div class="in"></div><dl></dl><p class="sub" style="margin-top:8px">照优衣库的尺码表算的。数字只存在这台手机上。</p>');for(const[k,n]of[['h','身高'],['w','腰围']]){const l=el('label',{},`${n}<input inputmode="decimal" placeholder="${k==='h'?'175':'80'}" value="${store.me[k]||''}" aria-label="${n}，厘米"><span class="sub">厘米</span>`),i=l.querySelector('input');i.oninput=()=>{const v=parseFloat(i.value);if(v>=(k==='h'?140:55)&&v<=(k==='h'?210:140))store.me[k]=v;else delete store.me[k];save();sizes()};me.children[1].append(l)}h.append(me);sizes();
+ for(const[g,n,s]of GROUP){const t=el('section',{class:'grp'},`<h2>${n}<em data-g="${g}">${sum(g)?yuan(sum(g)):'齐了'}</em></h2><p class="sub">${s}</p>`);ITEMS.filter(i=>i.g===g).sort((a,b)=>!!store.own[a.id]-!!store.own[b.id]).forEach(i=>t.append(item(i)));h.append(t)}
+ scrollTo(0,y);refresh()}
+const whenTxt=()=>liveAt?'价格刚从官网查过。库存和尺码以页面为准。':`价格是 ${DAY}查的，正在查今天的。`;
+// 优衣库的商品数据允许网页直接读：打开清单就查一次，一小时内不重复查
+async function refresh(){if(Date.now()-liveAt<36e5||refresh.on)return;refresh.on=1;const q=ITEMS.filter(i=>i.code);let ok=0;
+ await Promise.all([0,1,2,3].map(async()=>{for(let i;i=q.shift();)try{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000),r=await fetch(`https://www.uniqlo.cn/data/products/spu/zh_CN/${i.code}.json`,{signal:c.signal,referrerPolicy:'no-referrer'}),s=(await r.json()).summary;clearTimeout(t);const p=+s.minVaryPrice,o=+s.originPrice;if(p>0){live[i.id]={price:p,old:o};ok++;const n=document.querySelector(`[data-p="${i.id}"]`);if(n)n.innerHTML=pr(i)}}catch(e){}}));
+ refresh.on=0;const w=$('#when'),all=ITEMS.filter(i=>i.code).length;if(ok===all)liveAt=Date.now();if(w)w.textContent=ok===all?whenTxt():ok?`查到 ${ok} 件今天的价格，其余是 ${DAY}的。`:`现在连不上官网，价格是 ${DAY}查的。`;document.querySelectorAll('[data-g]').forEach(e=>e.textContent=sum(e.dataset.g)?yuan(sum(e.dataset.g)):'齐了')}
+
+function route(){const r=location.hash.slice(1),les=r.startsWith('l/');if(cur)clearTimeout(cur.timer);hush();cur=null;if($('#sheet').open)$('#sheet').close();
+ $('#home').hidden=les||r==='room'||r==='shop';$('#room').hidden=r!=='room';$('#shop').hidden=r!=='shop';$('#lesson').hidden=!les;$('nav').hidden=les;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.go===r));
+ scrollTo(0,0);if(les)openLesson(r.slice(2));else if(r==='room')room(1);else if(r==='shop')shop();else home()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>location.hash=b.dataset.go);addEventListener('hashchange',route);
+// 离线：第一次打开后，后台把图都存到手机里
+let offline='';const tell=t=>{offline=t;const o=$('#off');if(o)o.textContent=t};
+async function keep(){if(!('serviceWorker'in navigator))return;await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true}));
+ const all=[...Object.values(TH),...Object.values(GEO).flatMap(o=>Object.values(o).filter(v=>v.f).map(v=>v.f))],c=await caches.open(KEY);let n=0;for(const u of all){if(!await c.match(u)){tell(`正在把图存到手机，${n} / ${all.length}`);const r=await fetch(u);if(!r.ok)throw u}n++}
+ const ks=new Set(all.map(u=>new URL(u,location).href));for(const q of await c.keys())if(q.url.includes('/img/')&&!ks.has(q.url))await c.delete(q);tell('课程和试衣间断网也能用，查价格要联网。进度只存在这台手机上。')}
+route();setTimeout(()=>keep().catch(()=>tell('图还没存全，下次联网打开会接着存。')),1500);
+</script></body></html>
