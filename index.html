@@ -252,17 +252,17 @@ const hmPrice=d=>({price:(+d.price||+d.market_price)/100,old:+d.market_price/100
 const PR=typeof window==='undefined'?require('./prices.json'):{"day": "12 月 29 日", "p": {"jeans_alt": [399.0, 799.0, false], "coat_alt": [479.0, 799.0, false], "stan_alt": [429.0, null, false], "derby": [257.0, 429.0, false]}},DAY=PR.day,GROUP=[['a','先买这几件','冬天就能穿，互相都能搭'],['b','有余钱再买','有了更好，没有也行'],['c','开春再买','三四月穿的']];
 const ITEMS=[
  {id:'puff',g:'a',n:'轻量蓬松羽绒茄克',no:'486177',c:'深蓝色',k:'top',price:399,old:599,why:'长度到胯骨，不盖腿。冬天的主外套。',...uq(78609,'COL68'),t:['d_puff'],cc:['navy'],
-  alt:{n:'立领疏水棉服',c:'黑色',k:'loose',price:399,why:'短款，蓬，上身显壮。填的是化纤棉，没有羽绒轻。',bn:'1354320',...hm('2874149','e/0/e06a632b748aba5923e93e17c07a7571e03dd609')}},
+  alt:{n:'立领疏水棉服',c:'黑色',k:'loose',price:399,why:'短款，蓬，上身显壮。填的是化纤棉，没有羽绒轻。',bn:'1354320001',...hm('2874149','e/0/e06a632b748aba5923e93e17c07a7571e03dd609')}},
  {id:'cable',g:'a',n:'粗针纽花圆领针织衫',no:'487943',c:'藏青色',k:'top',price:149,old:249,why:'粗针有厚度，上身显壮。',...uq(75837,'COL69'),t:['k_cable','k_inner','k_tuck'],cc:['navy']},
  {id:'waffle',g:'a',n:'华夫格亨利领长袖 T 恤',no:'479784',c:'乳白色',k:'top',price:129,why:'有纹路的厚长袖，单穿、打底都行。',tip:'同名的还有 482766 那款，L 码卖完了，别点错。',...uq(63172,'COL91'),t:['base','t_tuck','t_full'],cc:['white','cream']},
  {id:'shirt',g:'a',n:'牛津纺宽松衬衫',no:'488796',c:'白色',k:'loose',price:149,old:199,why:'敞开穿在 T 恤外面，肩膀就撑出来了。',...uq(74598,'COL00'),t:['s_open'],cc:['white'],
-  alt:{n:'牛津纺衬衫',c:'深卡其绿',k:'loose',price:199,why:'全棉。比白的耐脏，敞开就是一件薄外套。',bn:'1257417',...hm('2869334','7/a/7a271c9c156d1173661c781ecdd3aa642b07e675')}},
+  alt:{n:'牛津纺衬衫',c:'深卡其绿',k:'loose',price:199,why:'全棉。比白的耐脏，敞开就是一件薄外套。',bn:'1257417040',...hm('2869334','7/a/7a271c9c156d1173661c781ecdd3aa642b07e675')}},
  {id:'jeans',g:'a',n:'直筒牛仔裤',no:'488684',c:'藏青色',k:'jean',price:299,why:'深色直筒，什么上衣都能配。内长 78.5 厘米，多半要改短。',tip:'同一页有两款：490537 是素的，488684 后袋里有联名标。',...uq(74696,'COL69'),p:['p_straight'],cc:['indigo','navy'],
   alt:{n:'555 宽松直筒牛仔裤',c:'深蓝色',price:399,old:799,why:'大腿比直筒款松一点。裤腰实量 W31 是 83.8 厘米、W32 是 86 厘米，照自己腰围加三四厘米选。裤长只有 32，多半要改短。',shop:'Levi’s',url:'https://www.levi.com.cn/product/A7223-0096.html',img:'https://img.ibaiqiu.com/applet-upload/1793352373-215-A7223-0096-000-126TH.jpg'}},
  {id:'warm',g:'a',n:'保暖休闲长裤，加绒',no:'487261',c:'黑色',k:'pant',price:349,why:'里面是摇粒绒，最冷的时候穿。裤脚比直筒稍微收一点。',...uq(75638,'COL09'),p:['p_straight','p_boot'],cc:['black','coal']},
  {id:'tee',g:'a',n:'SUPIMA COTTON 圆领 T 恤',no:'489931',c:'白色',k:'top',price:99,why:'打底用，毛衣领口露一圈白就靠它。',...uq(78356,'COL00'),inn:1,cc:['white']},
  {id:'rib',g:'b',n:'罗纹圆领针织衫',no:'481722',c:'灰色',k:'top',price:249,why:'第二件毛衣，和藏青那件换着穿。',tip:'灰色有好几个编号，490455 和 486060 的码最全。',...uq(68356,'COL03'),t:['k_cable'],inn:1,cc:['gray','lgray'],
-  alt:{n:'宽松罗纹毛衣',c:'混深灰色',k:'loose',price:220,old:329,why:'织得厚，有分量。羊毛只占 6%，其余是化纤。',bn:'1300943',...hm('2678833','d/8/d84e7d5874b58e69b0142a88b1be72a2a3459588')}},
+  alt:{n:'宽松罗纹毛衣',c:'混深灰色',k:'loose',price:220,old:329,why:'织得厚，有分量。羊毛只占 6%，其余是化纤。',bn:'1300943002',...hm('2678833','d/8/d84e7d5874b58e69b0142a88b1be72a2a3459588')}},
  {id:'oxford',g:'b',n:'牛津纺衬衫，常规款',no:'482445',c:'湖蓝色',k:'top',price:199,why:'浅蓝衬脸色。深色裤子配它，深浅刚好拉开。',tip:'选编号 486575 或 489496 的湖蓝色，码全。',...uq(67399,'COL64'),t:['s_open'],cc:['sky']},
  {id:'coat',g:'b',n:'羊毛混纺大衣',no:'487328',c:'青灰色',k:'top',price:399,old:699,why:'到膝盖附近，敞开穿。要正式一点的时候用。',tip:'库存不多，这天 M 只剩 1 件，L 剩 8 件。',...uq(75654,'COL07'),t:['c_coat'],cc:['coal','gray'],
   alt:{n:'双面羊毛混纺大衣',c:'棕色',k:'top',price:479,old:799,why:'羊毛占一半。这天 M 有货，L 快没了。',...za('05854420',569182048,'4455/4d11/912d4822aa11/c8a97fe695ca/05854420700-p/05854420700-p.jpg?ts=1791981615422')}},
@@ -273,13 +273,13 @@ const ITEMS=[
   alt:{n:'真皮德比鞋',c:'黑色或深棕色',price:0,look:1,why:'想买真皮的，先去店里试，每家的楦不一样。',url:'https://clarks.tmall.com/',shop:'Clarks 天猫店'}},
  {id:'sock',g:'b',n:'男装袜子',no:'490821',c:'白、黑、深灰、藏青',price:27,why:'颜色跟裤子或鞋走，别穿带大图案的。',...uq(78290,'COL00'),one:'25～27 厘米',cc:[]},
  {id:'har',g:'c',n:'哈灵顿茄克',no:'493059',c:'橄榄色或黑色',k:'top',price:449,why:'短外套，最显肩宽。春秋都能穿。',...uq(79356,'COL56'),t:['j_har'],cc:['olive','black'],
-  alt:{n:'帆布工装外套',c:'复古黑',k:'loose',price:180,old:499,why:'全棉厚帆布，短款带领子。现在是折扣价，等开春多半没码，喜欢就先买。',bn:'1296874',...hm('2639002','9/4/945272dcf7bfc9af3821a532f5f9b0946559b0cd')}},
+  alt:{n:'帆布工装外套',c:'复古黑',k:'loose',price:180,old:499,why:'全棉厚帆布，短款带领子。现在是折扣价，等开春多半没码，喜欢就先买。',bn:'1296874001',...hm('2639002','9/4/945272dcf7bfc9af3821a532f5f9b0946559b0cd')}},
  {id:'halfzip',g:'c',n:'宽松半拉链卫衣',no:'492225',c:'深灰色',k:'loose',price:249,why:'卫衣单穿也有分量。宽松款，小一号。',...uq(77196,'COL08'),t:['h_zip'],cc:['coal','gray']},
  {id:'wide',g:'c',n:'宽松直筒牛仔裤',no:'492525',c:'天蓝色',k:'jean',price:299,why:'浅色宽腿裤，周末穿。上衣要收住。',...uq(77210,'COL63'),p:['p_wide'],cc:['pale','sky','mid']}];
 ITEMS.forEach(i=>{if(i.alt)Object.assign(i.alt,{id:i.id+'_alt',of:i.id});for(const x of[i,i.alt])if(x&&PR.p[x.id])[x.price,x.old,x.out]=PR.p[x.id]});
 // ZARA 装了 App，点商品网址会自动进去，所以不用另外写
-// 这两家的 App 只能从网页打开到首页，进不了商品（12-29 真机试过），所以顺手把货号复制好，进去粘贴搜索
-const jump=i=>i.hm?{name:'H&M',href:'wx69971c67dabf2c63://',no:i.bn}:i.shop?null:{name:'优衣库',href:'com.uniqlo.cn.schemes://h.uniqlo.cn',no:i.no};
+// 这两家的 App 只能从网页打开到首页，进不了商品（12-29 真机试过），所以顺手把货号和颜色复制好，进去粘贴搜索
+const jump=i=>i.hm?{name:'H&M',href:'wx69971c67dabf2c63://',no:i.bn}:i.shop?null:{name:'优衣库',href:'com.uniqlo.cn.schemes://h.uniqlo.cn',no:i.no+' '+i.c.split(/[或、，]/)[0]};
 // 眼前这一身，对应清单里的哪几件。exact 表示颜色也对得上
 function match(l,R){const hit=(f,c)=>{const a=ITEMS.filter(f);return a.find(i=>i.cc.includes(c))||a[0]},o=[],add=(part,it,c)=>o.push({part,it:it||null,c,exact:!!it&&it.cc.includes(c)});
   add('top',hit(i=>i.t&&i.t.includes(l.t),l.tc),l.tc);if(R.INN.includes(l.t))add('inn',hit(i=>i.inn,l.ic),l.ic);
