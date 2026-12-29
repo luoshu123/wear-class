@@ -313,21 +313,27 @@ Object.assign(g,{Shop:{ITEMS,GROUP,DAY,match,jump,hmPrice}});
 // 颜色只放清单里买得到的
 const TC={d_puff:['navy','black'],c_coat:['coal','gray','brown'],j_har:['olive','black'],k_inner:['navy','gray'],k_cable:['navy','gray'],k_tuck:['navy','gray'],h_zip:['coal','gray'],s_open:['white','sky','olive'],base:['white','cream'],t_tuck:['white','cream'],t_full:['white','cream']};
 const LEG=[['p_straight','indigo','white'],['p_straight','black','white'],['p_wide','pale','white'],['p_boot','indigo','brown'],['p_boot','black','black']],IC=['white','lgray','gray'];
-// 气温取当天最高和最低的平均
-const WARM=[[-8,['d_long']],[9,['d_puff','c_coat']],[15,['j_har','k_inner','c_coat','h_zip','k_cable']],[21,['j_har','s_open','h_zip','k_tuck']],[99,['s_open','base','t_tuck','t_full']]];
+// 气温取当天最高和最低的平均。冷天也放毛衣和衬衫：那是进屋脱了外套的样子，出门要套什么由 coat 说
+const WARM=[[-8,['d_long','k_cable','k_inner','k_tuck']],[4,['d_puff','k_cable','c_coat','k_inner','k_tuck']],[9,['d_puff','s_open','k_cable','c_coat','k_inner','k_tuck']],[15,['j_har','k_inner','c_coat','h_zip','k_cable']],[21,['j_har','s_open','h_zip','k_tuck']],[99,['s_open','base','t_tuck','t_full']]];
 const MONTH=[[1,8],[3,10],[7,15],[12,20],[17,25],[22,28],[26,33],[26,32],[21,28],[15,23],[9,17],[3,11]]; // 没有天气时，按长江一带每月的常见气温
 const hash=n=>{let x=(n+1)*2654435761>>>0;x^=x>>>15;x=Math.imul(x,2246822519)>>>0;return(x^x>>>13)>>>0};
 function pool(t,wet,R,COL,geo){const o=[];for(const tc of t==='d_long'?['black','navy']:TC[t])for(const ic of R.INN.includes(t)?IC:['white'])for(const[p,pc,sc]of LEG){if(wet&&p!=='p_boot')continue;const l={t,tc,ic,p,pc,sc,bc:sc==='brown'?'brown':'black'};if(R.judge(l,COL,geo).every(x=>x.ok||t==='d_long'&&x.k==='len'))o.push(l)}return o}
-// day 是从 1970 年起第几天，n 是点了几次「换一身」
-function pick(day,w,n,R,COL,geo){const a=(w.lo+w.hi)/2,T=WARM.find(x=>a<x[0])[1],k=day+n,o=pool(T[k%T.length],w.rain>=50,R,COL,geo);return o[hash(k)%o.length]}
+// 两身看上去差多少：上衣颜色、裤子颜色占大头，再看是不是同一类衣服、裤型和鞋
+const OUT=['d_long','d_puff','c_coat','j_har'],kind=t=>OUT.includes(t)?'外套':t[0]==='k'||t==='h_zip'?'毛衣':t==='s_open'?'衬衫':'T 恤',memo={};
+function far(a,b,R,COL){const d=(x,y)=>memo[x+y]??=Math.min(50,R.dE(COL[x][1],COL[y][1]));return d(a.tc,b.tc)+d(a.pc,b.pc)+(a.t===b.t?0:12)+(kind(a.t)===kind(b.t)?0:20)+((a.p==='p_wide')===(b.p==='p_wide')?0:12)+(a.sc===b.sc?0:6)}
+// day 是从 1970 年起第几天，n 是点了几次「换一身」。第一身按日期轮着来，往后每次挑和前两身差得最远的，出过的上衣往后排
+function pick(day,w,n,R,COL,geo){const a=(w.lo+w.hi)/2,T=WARM.find(x=>a<x[0])[1],P=T.map(t=>pool(t,w.rain>=50,R,COL,geo)),all=P.flat(),f=P[day%T.length];let l=f[hash(day)%f.length],prev=null,used=new Set([l]);const seen={},see=x=>{for(const k of[x.t,x.t+x.tc])seen[k]=(seen[k]||0)+1};see(l);
+  for(let i=0;i<n;i++){if(used.size===all.length)used=new Set([l]);let best=null,top=-1;all.forEach((x,j)=>{if(used.has(x))return;const c=far(x,l,R,COL),s=(c<45?-300:0)+Math.min(c,prev?far(x,prev,R,COL)*1.3:999)+hash(day*31+j)%12-(seen[x.t+x.tc]||0)*40-(seen[x.t]||0)*12;if(s>top){top=s;best=x}});prev=l;l=best;used.add(l);see(l)}return l}
+// 冷天穿的不是外套，出门还要套哪件
+const coat=(l,w)=>{const a=(w.lo+w.hi)/2;return a>=9||OUT.includes(l.t)?'':a<-8?'长羽绒':l.p==='p_boot'&&w.lo>0&&w.rain<50?'大衣':'短羽绒'};
 // 这一身要带的配饰，按当天最低气温和鞋来定。k 是清单里的 id，col 是和清单主图不同时用哪个颜色的图
-function extra(l,w){const o=[];if(w.lo<=5)o.push({k:'scarf',t:'青灰围巾'});if(w.lo<=0)o.push({k:'hat',t:'深灰针织帽'},{k:'glove',t:'黑手套'});
+function extra(l,w){const o=[],c=coat(l,w);if(c==='短羽绒')o.push({k:'puff',t:'短羽绒'});if(c==='大衣')o.push({k:'coat',t:'大衣'});if(w.lo<=5)o.push({k:'scarf',t:'青灰围巾'});if(w.lo<=0)o.push({k:'hat',t:'针织帽'},{k:'glove',t:'黑手套'});
   if(l.p==='p_boot'||['k_tuck','t_tuck','t_full'].includes(l.t))o.push(l.bc==='brown'?{k:'belt',t:'深褐皮带'}:{k:'belt',t:'黑皮带',col:'COL09'});if(l.p==='p_boot')o.push({k:'sock',t:'深色袜子',col:'COL09'});return o}
 function why(l,w,R,COL){const d=R.dL(COL[l.tc][1],COL[l.pc][1]),up=R.lab(COL[l.tc][1])[0]>R.lab(COL[l.pc][1])[0],o=[];
-  o.push({d_long:'零下十度左右，先顾暖和，长的就长的。',d_puff:'短羽绒停在胯上，暖和，腿也没被盖住。',c_coat:'大衣敞开穿，冷了再扣上。',j_har:'短夹克肩膀硬挺，进屋脱掉也方便。',k_inner:'毛衣领口和衣摆露一圈里面的边，上下就分开了。',k_cable:'粗毛衣自己就有分量，不用再叠。',k_tuck:'毛衣前面塞一点，腿显得长。',h_zip:'半拉链卫衣，热了往下拉一点。',s_open:'衬衫敞开当外套，早晚凉的时候正好。',base:'一件厚 T 恤就够，袖子可以推到小臂。',t_tuck:'前面塞一点，后面放着，不刻意。',t_full:'全塞进去，皮带和鞋一个颜色。'}[l.t]);
+  o.push({d_long:'零下十度左右，先顾暖和，长的就长的。',d_puff:'短羽绒停在胯上，暖和，腿也没被盖住。',c_coat:'大衣敞开穿，冷了再扣上。',j_har:'短夹克肩膀硬挺，进屋脱掉也方便。',k_inner:'毛衣领口和衣摆露一圈里面的边，上下就分开了。',k_cable:'粗毛衣自己就有分量，单穿也显壮。',k_tuck:'毛衣前面塞一点，腿显得长。',h_zip:'半拉链卫衣，热了往下拉一点。',s_open:'衬衫敞开当外套，肩膀撑得出来。',base:'一件厚 T 恤就够，袖子可以推到小臂。',t_tuck:'前面塞一点，后面放着，不刻意。',t_full:'全塞进去，皮带和鞋一个颜色。'}[l.t]);
   o.push(d>=11?(up?'上面浅、下面深，最稳。':'上面深、下面浅，轻松一点。'):'上下都深，靠里面那圈浅色隔开。');
-  if(w.rain>=50)o.push('今天多半有雨，别穿白板鞋。');else if(w.hi-w.lo>=10)o.push('早晚差十度以上，外面那件要好穿好脱。');return o}
-Object.assign(g,{Daily:{pick,why,extra,MONTH,WARM}});
+  const c=coat(l,w);if(c)o.push(`出门外面套${c}。`);if(w.rain>=50)o.push('今天多半有雨，别穿白板鞋。');else if(!c&&w.hi-w.lo>=10)o.push('早晚差十度以上，外面那件要好穿好脱。');return o}
+Object.assign(g,{Daily:{pick,why,extra,far,kind,MONTH,WARM}});
 })(typeof window==='undefined'?module.exports:window);
 </script>
 <script>
