@@ -239,7 +239,7 @@ Object.assign(g,{Course:{B,PART,LESSONS,PRESET}});
 (function(g){
 const U='https://www.uniqlo.cn/product-detail.html?productCode=u00000000',P='https://www.uniqlo.cn/hmall/test/u00000000';
 const uq=(code,col)=>({url:U+code,img:P+code+'/sku/561/'+col+'.jpg',code:'u00000000'+code});
-const hm=(id,img)=>({shop:'H&M',hm:id,url:'https://www.hm.com.cn/items/espier-detail?id='+id,img:'https://asset.hm.com.cn/media/catalog/product/'+img+'.jpg?x-oss-process=image/resize,w_400'});
+const hm=(id,img)=>({shop:'H&M',hm:id,url:'https://m.hm.com.cn/pages/item/espier-detail?language=zh&id='+id,img:'https://asset.hm.com.cn/media/catalog/product/'+img+'.jpg?x-oss-process=image/resize,w_400'});
 const za=(no,v,img)=>({shop:'ZARA',no,url:`https://www.zara.cn/cn/zh/-p${no}.html?v1=${v}`,img:'https://static.zara.net/assets/public/'+img+'&w=400'});
 // H&M 接口的价格以分为单位，没打折时 price 是 0
 const hmPrice=d=>({price:(+d.price||+d.market_price)/100,old:+d.market_price/100});
